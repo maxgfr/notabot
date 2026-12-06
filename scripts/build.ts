@@ -26,6 +26,7 @@ async function lib() {
   await rm("dist/lib", { recursive: true, force: true });
   await rm("dist/types", { recursive: true, force: true });
   const res = await Bun.build({
+      external: ["webslm", "webslm/*"],
     entrypoints: ENTRYPOINTS,
     root: "src",
     outdir: "dist/lib",
@@ -66,6 +67,7 @@ async function fullySpecifyTypes(dir: string) {
 async function cdn() {
   await rm("dist/cdn", { recursive: true, force: true });
   const res = await Bun.build({
+      external: ["webslm", "webslm/*"],
     entrypoints: ["src/embed.ts", "src/index.ts"],
     root: "src",
     outdir: "dist/cdn",
@@ -95,6 +97,7 @@ async function site() {
   await rm("dist/site", { recursive: true, force: true });
   const pages = await generate();
   const res = await Bun.build({
+      external: ["webslm", "webslm/*"],
     entrypoints: pages,
     outdir: "dist/site",
     target: "browser",
