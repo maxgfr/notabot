@@ -128,8 +128,8 @@
     "@ai-sdk/openai-compatible": "^3.0.80",
     "@ai-sdk/provider": "^4.0.34",
     "ai": "^7.0.155",
-    "llm-connect": "^3.0.5",
-    "llm-models": "^1.14.0"
+    "llm-connect": "^3.0.7",
+    "llm-models": "^1.16.5"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.3",
