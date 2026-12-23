@@ -6,6 +6,8 @@ import { dirname, join } from "node:path";
 
 export const LANGS = ["en", "fr"] as const;
 export const DEFAULT_LANG = "en";
+/** Where the site is published: search engines want full addresses for a page's other languages. */
+const SITE = "https://maxgfr.github.io/notabot/";
 const PAGES = ["index"];
 const OUT = "site/_gen";
 
@@ -25,11 +27,13 @@ export async function render(
 ): Promise<string> {
   const toSite = "../".repeat(depth + 1);
   const toRoot = "../".repeat(depth);
+  const urlOf = (l: string) => (l === DEFAULT_LANG ? SITE : `${SITE}${l}/`);
   const vars: Dict = {
     ...dict,
     lang,
     src: toSite,
     root: toRoot || "./",
+    canonical: urlOf(lang),
     other: LANGS.filter((l) => l !== lang).join(","),
     "i18n-json": JSON.stringify(dict).replaceAll("<", "\\u003c"),
   };
@@ -37,9 +41,7 @@ export async function render(
   for (const m of [...out.matchAll(/\{\{>\s*([\w-]+)\s*\}\}/g)]) {
     out = out.replace(m[0], await partial(lang, m[1] ?? ""));
   }
-  out = out.replace(/\{\{\s*lang-url:(\w+)\s*\}\}/g, (_, l: string) =>
-    l === DEFAULT_LANG ? toRoot || "./" : `${toRoot}${l}/`,
-  );
+  out = out.replace(/\{\{\s*lang-url:(\w+)\s*\}\}/g, (_, l: string) => urlOf(l));
   return out.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (all, key: string) => {
     if (!(key in vars)) throw new Error(`missing i18n key "${key}" for ${lang}`);
     return vars[key] ?? all;

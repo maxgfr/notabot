@@ -218,7 +218,14 @@ async function start(): Promise<void> {
   $("force-slider").addEventListener("click", () => widget.challenge());
 
   // The papers are read on arrival, the verdict waits for the visitor; the check reuses them.
-  signals = await collect();
+  try {
+    signals = await collect();
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    const said = el("p", { class: "placeholder", role: "alert" }, t("status.error", { error }));
+    $("ledger").replaceChildren(said);
+    return;
+  }
   widget.signals = signals;
   rules = score({ signals, behavior: null });
   fillPassport(signals, null);

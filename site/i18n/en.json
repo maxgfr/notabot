@@ -89,6 +89,7 @@
   "embed.workerHint": "Signed puzzles, server-side signals, your model with your key, and a reCAPTCHA-style siteverify.",
   "embed.copy": "Copy",
   "embed.copied": "Copied",
+  "copy.refused": "Your browser refused the copy",
   "limits.title": "What this cannot do",
   "limits.forgeable": "In the page alone, a verdict can be forged: a bot can skip the script or replay a good result. Enforcement needs the server half (the Worker), which checks the proof of work and signs the token.",
   "limits.privacy": "Privacy tools (Brave, Firefox's fingerprinting protection, canvas blockers) change some readings. They count as weak evidence, never as a verdict on their own.",

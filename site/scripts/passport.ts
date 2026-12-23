@@ -128,6 +128,12 @@ function yymmdd(d: Date): string {
   return `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 }
 
+/** "2026-01-31 09:05" on the visitor's clock, the day the stamp and the zone below carry. */
+export function localMinute(d: Date): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
 /** The two 44-character lines of a TD3 machine-readable zone, built from the signals. */
 export function machineReadableZone(
   s: NotabotSignals,
@@ -170,7 +176,7 @@ export function fillPassport(s: NotabotSignals, verdict: string | null): void {
   const gpu = s.hardware.webgl?.unmaskedRenderer ?? s.hardware.webgl?.renderer ?? "—";
   set("pp-gpu", gpu.replace(/^ANGLE \((.*)\)$/, "$1"));
   set("pp-print", (s.hardware.canvas?.hash ?? "—").toUpperCase());
-  set("pp-issued", new Date(s.collectedAt).toISOString().slice(0, 16).replace("T", " "));
+  set("pp-issued", localMinute(new Date(s.collectedAt)));
   const mrz = document.getElementById("mrz");
   if (mrz) {
     const [a, b] = machineReadableZone(s, verdict);

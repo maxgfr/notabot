@@ -89,6 +89,7 @@
   "embed.workerHint": "Défis signés, signaux côté serveur, votre modèle avec votre clé, et un siteverify façon reCAPTCHA.",
   "embed.copy": "Copier",
   "embed.copied": "Copié",
+  "copy.refused": "Votre navigateur a refusé la copie",
   "limits.title": "Ce que ça ne sait pas faire",
   "limits.forgeable": "Dans la page seule, un verdict peut être falsifié : un bot peut sauter le script ou rejouer un bon résultat. Pour bloquer, il faut la moitié serveur (le Worker), qui vérifie la preuve de travail et signe le jeton.",
   "limits.privacy": "Les outils vie privée (Brave, la protection anti-empreinte de Firefox, les bloqueurs de canvas) changent certaines mesures. Ils comptent comme indices faibles, jamais comme verdict à eux seuls.",

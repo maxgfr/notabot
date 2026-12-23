@@ -35,6 +35,41 @@ export interface OfficerContext {
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/** The way in, the endpoints and their models, for the next visit. No key: llm-connect holds it. */
+const CHOICES_KEY = "notabot-site-officer";
+const CHOICE_FIELDS = ["endpoint", "proxy-model", "local-endpoint", "local-model"];
+
+function keepChoices(form: HTMLFormElement): void {
+  const mode = form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value ?? "key";
+  const choices: Record<string, string> = { mode };
+  for (const id of CHOICE_FIELDS) {
+    const { type, value } = $<HTMLInputElement>(id);
+    // An address that holds a password or a token (or that would be refused) is not kept.
+    if (type !== "url" || (proxySettings(value.trim()) && !value.includes("?")))
+      choices[id] = value.trim();
+  }
+  try {
+    localStorage.setItem(CHOICES_KEY, JSON.stringify(choices));
+  } catch {}
+}
+
+/** Puts them back, except where the visitor chose something before this module arrived. */
+function restoreChoices(form: HTMLFormElement): void {
+  let choices: Record<string, unknown> | null = null;
+  try {
+    choices = JSON.parse(localStorage.getItem(CHOICES_KEY) ?? "null");
+  } catch {}
+  if (!choices || typeof choices !== "object") return;
+  for (const id of CHOICE_FIELDS) {
+    const field = $<HTMLInputElement>(id);
+    const kept = choices[id];
+    if (typeof kept === "string" && field.value === field.defaultValue) field.value = kept;
+  }
+  const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="mode"]')];
+  const kept = radios.find((r) => r.value === choices?.mode);
+  if (kept && radios.find((r) => r.checked)?.defaultChecked) kept.checked = true;
+}
+
 export function mountOfficer(ctx: OfficerContext): void {
   const form = $<HTMLFormElement>("officer-form");
   const status = $("officer-status");
@@ -48,7 +83,11 @@ export function mountOfficer(ctx: OfficerContext): void {
   const store = visitorStore({
     catalogUrl: new URL(`${root}cdn/models.json`, location.href).href,
     storageKey: "notabot-site",
+    // The page says nothing leaves it: the list this site was published with is enough.
+    live: false,
   });
+  // The provider list earlier versions fetched from other hosts and kept.
+  if ("caches" in window) caches.delete("notabot-site-catalog").catch(() => {});
   let running: AbortController | null = null;
   cancel.addEventListener("click", () =>
     running?.abort(new DOMException("cancelled", "AbortError")),
@@ -124,25 +163,40 @@ export function mountOfficer(ctx: OfficerContext): void {
   store.open();
   void store.load();
 
+  // A key is for one provider: it must not follow the visitor to the next one.
+  const keys = new Map<string, string>();
   provider.addEventListener("change", () => {
+    keys.set(store.getState().draft.providerId, store.getState().apiKey);
     store.selectProvider(provider.value);
+    store.setApiKey(keys.get(provider.value) ?? "");
     const pick = recommended.find((r) => r.provider === provider.value);
     if (pick) store.selectModel(pick.model);
   });
   model.addEventListener("change", () => store.selectModel(model.value.trim()));
   apiKey.addEventListener("input", () => store.setApiKey(apiKey.value.trim()));
 
+  // Every change of the draft draws the form again, this box included: the draft has to know.
+  remember.addEventListener("change", () => {
+    store.setRememberKey(remember.checked);
+    const { saved, canSave } = store.getState();
+    if (remember.checked || !saved?.rememberKey) return;
+    // Unticked: the copy on this device goes now, not with the next question.
+    (canSave ? store.save() : store.clear()).catch(() => {});
+  });
+
   const showMode = (value: string) => {
     mode = value as Mode;
     for (const panel of form.querySelectorAll<HTMLElement>(".mode-panel"))
       panel.hidden = panel.dataset.mode !== mode;
   };
+  restoreChoices(form);
   for (const radio of form.querySelectorAll<HTMLInputElement>('input[name="mode"]')) {
     radio.addEventListener("change", () => {
       showMode(radio.value);
       say("");
     });
   }
+  form.addEventListener("change", () => keepChoices(form));
   // This module loads late: a choice made before it arrived still counts.
   showMode(form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value ?? "key");
 

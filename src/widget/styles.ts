@@ -76,6 +76,7 @@ export const STYLES = `
 [data-state="challenge"] .seal { border-color: var(--warn); }
 .text { display: grid; min-width: 0; flex: 1; }
 .label { font-weight: 600; }
+[data-state="idle"] .label { cursor: pointer; }
 .status { color: var(--muted); font-size: 13px; min-height: 1.4em; }
 [data-state="human"] .status { color: var(--accent); }
 [data-state="bot"] .status, [data-state="error"] .status { color: var(--bad); }

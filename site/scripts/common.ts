@@ -12,21 +12,38 @@ export function t(key: string, vars: Record<string, string | number> = {}): stri
   return raw.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
 }
 
+/** Buttons showing the outcome of a copy: their own label, and the timer that brings it back. */
+const answering = new WeakMap<HTMLButtonElement, { label: string; timer: number }>();
+
 export async function copyText(
   text: string,
   button: HTMLButtonElement,
   done: string,
 ): Promise<void> {
-  const label = button.textContent ?? "";
+  const copied = await copy(text);
+  // Pressed again while it still says "Copied": the label to bring back is the first one.
+  const shown = answering.get(button);
+  clearTimeout(shown?.timer);
+  const label = shown?.label ?? button.textContent ?? "";
+  button.textContent = copied ? done : t("copy.refused");
+  const timer = window.setTimeout(
+    () => {
+      button.textContent = label;
+      answering.delete(button);
+    },
+    copied ? 1600 : 4000,
+  );
+  answering.set(button, { label, timer });
+}
+
+/** Whether the clipboard took the text: the browser can refuse it, or have none (plain http). */
+async function copy(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = done;
+    return true;
   } catch {
-    return;
+    return false;
   }
-  setTimeout(() => {
-    button.textContent = label;
-  }, 1600);
 }
 
 /** Copy buttons: `data-copy` names the element whose text they copy. */

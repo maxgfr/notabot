@@ -149,19 +149,29 @@ export const DEFAULT_CATALOG_URL = "https://maxgfr.github.io/notabot/cdn/models.
  * The settings form of a visitor who brings their own key (or a local Ollama). Every name it
  * stores under starts with `storageKey`: the preferences, the encrypted key's database and the
  * catalog's cache, so two apps on one origin (the project pages of a `user.github.io`) keep apart.
+ *
+ * The provider list is built from models.dev and OpenRouter, with `catalogUrl` as the fallback;
+ * `live: false` reads `catalogUrl` alone, so opening the form contacts no other host.
  */
 export function visitorStore(
-  options: { catalogUrl?: string; storageKey?: string; provider?: string; model?: string } = {},
+  options: {
+    catalogUrl?: string;
+    storageKey?: string;
+    provider?: string;
+    model?: string;
+    live?: boolean;
+  } = {},
 ): LlmSettingsStore {
   const key = options.storageKey ?? "notabot";
   const defaults: { providerId?: string; model?: string } = {};
   if (options.provider) defaults.providerId = options.provider;
   if (options.model) defaults.model = options.model;
+  const catalogUrl = options.catalogUrl ?? DEFAULT_CATALOG_URL;
   return createLlmSettingsStore({
-    catalog: liveCatalog({
-      fallbackUrl: options.catalogUrl ?? DEFAULT_CATALOG_URL,
-      cacheName: `${key}-catalog`,
-    }),
+    catalog:
+      options.live === false
+        ? catalogUrl
+        : liveCatalog({ fallbackUrl: catalogUrl, cacheName: `${key}-catalog` }),
     storage: secureStorage({ prefsKey: `${key}-llm`, dbName: `${key}-secrets` }),
     recommended: options.provider
       ? [options.provider, ...DEFAULT_RECOMMENDED.filter((id) => id !== options.provider)]

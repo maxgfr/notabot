@@ -335,6 +335,10 @@ export class NotabotCheck extends Base {
     });
     seal.append(el("span", { class: "mark", "aria-hidden": "true" }));
     seal.addEventListener("click", () => void this.run());
+    // The words start it too, as a checkbox's label does: the box alone is small under a thumb.
+    label.addEventListener("click", () => {
+      if (this.#state === "idle") void this.run();
+    });
     // One live region for the widget's life: replacing it would silence screen readers.
     const status = el("span", { class: "status", id: "notabot-status", role: "status" });
     const text = el("div", { class: "text" });
@@ -597,6 +601,7 @@ export class NotabotCheck extends Base {
 
     let samples: PointerSample[] = [];
     let dragging = false;
+    let grabbed = { x: 0, pos: 0 };
     const toPercent = (clientX: number) => {
       const r = track.getBoundingClientRect();
       return ((clientX - r.left) / r.width) * 100;
@@ -604,6 +609,7 @@ export class NotabotCheck extends Base {
     handle.addEventListener("pointerdown", (e) => {
       dragging = true;
       samples = [];
+      grabbed = { x: e.clientX, pos };
       handle.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
@@ -622,17 +628,20 @@ export class NotabotCheck extends Base {
       });
       place(toPercent(e.clientX));
     });
-    const release = () => {
+    const release = (cancelled: boolean) => {
       if (!dragging) return;
       dragging = false;
+      // A press that goes nowhere, or that the system took over, is not a try: only a drag is.
+      if (cancelled || !samples.some((s) => Math.abs(s.x - grabbed.x) >= 4))
+        return place(grabbed.pos);
       const r = track.getBoundingClientRect();
       judge(judgeSlide(samples, landed()).passed, {
         samples,
         track: { left: r.left, width: r.width },
       });
     };
-    handle.addEventListener("pointerup", release);
-    handle.addEventListener("pointercancel", release);
+    handle.addEventListener("pointerup", () => release(false));
+    handle.addEventListener("pointercancel", () => release(true));
 
     let keyTimes: number[] = [];
     let keysTrusted = true;

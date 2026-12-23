@@ -557,7 +557,9 @@ patches, a Windows user agent on your GPU) and scores both side by side, in the 
 server would add" lists every rule only the middleware runs, tried on the headers the page can
 know about your browser. The full report (verdict, flags, features, the exact prompt, the model's
 answer, the local regression's opinion, signals and behaviour) downloads as JSON. The 850 KB
-provider catalog is served by the site only; it is not in the npm package.
+provider catalog is served by the site only; it is not in the npm package. The demo asks no other
+host for it (`visitorStore({ live: false })`), and keeps on your device the way in, the endpoint
+and the model you chose, never a key unless you tick the box.
 
 ## Testing the package as a site installs it
 
