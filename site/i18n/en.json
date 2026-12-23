@@ -1,6 +1,7 @@
 {
-  "meta.title": "notabot: open-source bot detection, in your own browser",
-  "meta.description": "See everything your browser tells a website, how notabot cross-checks it for lies, and what a small AI model makes of it. One script tag, MIT, front-end only.",
+  "meta.title": "notabot: open source bot detection and captcha alternative",
+  "meta.description": "Spot bots on a form with one script tag: browser signals, behaviour and proof of work, checked in the page. See what your own browser tells a website.",
+  "meta.locale": "en_US",
   "nav.skip": "Skip to the inspection desk",
   "nav.label": "Sections",
   "nav.papers": "Your papers",

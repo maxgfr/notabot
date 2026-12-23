@@ -1,6 +1,7 @@
 {
-  "meta.title": "notabot : détection de bots open source, dans votre propre navigateur",
-  "meta.description": "Voyez tout ce que votre navigateur dit à un site, comment notabot le recoupe pour y trouver des mensonges, et ce qu'en pense un petit modèle d'IA. Une balise script, MIT, front seul.",
+  "meta.title": "notabot : détection de bots, alternative libre au captcha",
+  "meta.description": "Repérez les bots d'un formulaire avec une balise script : signaux du navigateur, comportement, preuve de travail. Voyez ce que votre navigateur dit à un site.",
+  "meta.locale": "fr_FR",
   "nav.skip": "Aller au poste d'inspection",
   "nav.label": "Sections",
   "nav.papers": "Vos papiers",

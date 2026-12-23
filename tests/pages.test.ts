@@ -10,6 +10,9 @@ test("each page names its own address and its translations in full", async () =>
     expect(html).toContain(`<link rel="canonical" href="${own}" />`);
     expect(html).toContain('hreflang="en" href="https://notabot.maxgfr.fr/"');
     expect(html).toContain('hreflang="fr" href="https://notabot.maxgfr.fr/fr/"');
+    expect(html).toContain(`<meta property="og:url" content="${own}" />`);
+    const data = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? "";
+    expect(JSON.parse(data).description).toBe(dict["meta.description"]);
   }
 });
 

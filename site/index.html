@@ -6,13 +6,38 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <title>{{meta.title}}</title>
     <meta name="description" content="{{meta.description}}" />
-    <meta property="og:title" content="{{meta.title}}" />
-    <meta property="og:description" content="{{meta.description}}" />
-    <meta property="og:type" content="website" />
     <meta name="theme-color" content="#eef0e6" />
     <link rel="canonical" href="{{canonical}}" />
     <link rel="alternate" hreflang="en" href="{{lang-url:en}}" />
     <link rel="alternate" hreflang="fr" href="{{lang-url:fr}}" />
+    <link rel="alternate" hreflang="x-default" href="{{lang-url:en}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="notabot" />
+    <meta property="og:title" content="{{meta.title}}" />
+    <meta property="og:description" content="{{meta.description}}" />
+    <meta property="og:url" content="{{canonical}}" />
+    <meta property="og:image" content="https://notabot.maxgfr.fr/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="{{meta.locale}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "notabot",
+        "url": "https://notabot.maxgfr.fr/",
+        "description": "{{meta.description}}",
+        "image": "https://notabot.maxgfr.fr/og.png",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["en", "fr"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "sameAs": "https://github.com/maxgfr/notabot",
+        "author": { "@type": "Person", "name": "Maxime Golfier", "url": "https://maxgfr.fr/" }
+      }
+    </script>
     <link rel="icon" href="{{src}}static/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="{{src}}styles/site.css" />
   </head>
