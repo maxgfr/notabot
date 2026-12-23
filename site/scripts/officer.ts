@@ -27,7 +27,7 @@ type Mode = "key" | "proxy" | "local";
 const TIMEOUT_MS = 30_000;
 
 export interface OfficerContext {
-  /** Features of the latest check, or null before any. */
+  /** The features the page shows (of the latest check, or of arrival), or null before any. */
   features(): Features | null;
   /** The score of the latest check, without the officer: every answer is blended with this one. */
   checkBot(): number | null;

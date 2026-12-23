@@ -116,3 +116,21 @@ test("asking the officer twice gives the same score as asking once", async ({ pa
   expect(new Set(scores).size).toBe(1);
   expect(String(Math.round((await report(page)).bot * 100))).toBe(scores[0]);
 });
+
+test("the officer is sent the prompt the page shows, even without a check", async ({ page }) => {
+  await page.goto("/notabot/");
+  await expect(page.locator(".ledger-group")).toHaveCount(7);
+  await officerSays(page, "human", 0.5);
+  // What a visitor does in the form is behaviour too: moves, clicks and keys.
+  await page.locator("#proxy-model").click();
+  await page.keyboard.type("-small", { delay: 20 });
+  await page.mouse.move(200, 200, { steps: 12 });
+  const shown = await page.locator("#prompt").textContent();
+  const asked = page.waitForRequest("**/mock/v1/chat/completions");
+  await page.locator("#ask-model").click();
+  const { messages } = (await asked).postDataJSON() as {
+    messages: { role: string; content: string }[];
+  };
+  const [system, user] = messages;
+  expect(shown).toBe(`system:\n${system?.content}\n\nuser:\n${user?.content}`);
+});

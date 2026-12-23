@@ -1,3 +1,4 @@
+import type { BehaviorFeatures } from "../../src/behavior/index";
 import type { CheckResult } from "../../src/index";
 import { classifyLocal } from "../../src/llm/local";
 import { buildPrompt, type Features, SYSTEM_PROMPT, toFeatures } from "../../src/llm/prompt";
@@ -27,10 +28,18 @@ let settled: { verdict: Verdict | null; bot: number | null } | null = null;
 // The same recording the widget scores, started on arrival.
 const tracker = sharedTracker();
 
-function features(): Features | null {
-  if (!signals || !rules) return null;
-  const behavior = result?.behavior ?? tracker.features();
-  return toFeatures(signals, rules, behavior);
+/**
+ * What the officer is sent, and the behaviour it was read from: taken on arrival and at each check,
+ * never in between, so that the prompt on the page stays the one a question sends.
+ */
+let features: Features | null = null;
+let behavior: BehaviorFeatures | null = null;
+
+function freeze(): void {
+  if (!signals || !rules) return;
+  behavior = result?.behavior ?? tracker.features();
+  features = toFeatures(signals, rules, behavior);
+  showPrompt(features);
 }
 
 function renderLedger(s: NotabotSignals, r: ScoreResult | null): void {
@@ -151,9 +160,8 @@ function renderReport(r: ScoreResult, bot: number): void {
       return li;
     }),
   );
-  const f = features();
-  if (f) {
-    const local = classifyLocal(f);
+  if (features) {
+    const local = classifyLocal(features);
     $("local-opinion").textContent = local.verdict.reasons.length
       ? t("report.local", {
           p: Math.round(local.bot * 100),
@@ -182,9 +190,9 @@ function adopt(checked: CheckResult, verdict: Verdict, bot: number): void {
   signals = checked.signals;
   rules = checked.rules;
   checkBot = bot;
+  freeze();
   renderLedger(signals, rules);
   settle(verdict, bot);
-  showPrompt(features());
 }
 
 function onSteps(widget: NotabotCheck): void {
@@ -246,7 +254,7 @@ async function start(): Promise<void> {
   rules = score({ signals, behavior: null });
   fillPassport(signals, null);
   renderLedger(signals, rules);
-  showPrompt(features());
+  freeze();
   void renderSmart(signals);
   mountSimulator(() => signals);
   mountServerPanel(signals);
@@ -265,7 +273,7 @@ async function start(): Promise<void> {
 
   $("download-report").addEventListener("click", () => {
     if (!signals) return;
-    const f = features();
+    const f = features;
     // The stamp's verdict; before any, what the rules say on arrival.
     const final = settled ?? (rules ? { verdict: verdictOf(rules.bot), bot: rules.bot } : null);
     const answer = $("answer").textContent ?? "";
@@ -285,12 +293,12 @@ ${buildPrompt(f)}`
       answer: answer === "—" ? null : answer,
       localOpinion: f ? classifyLocal(f) : null,
       signals,
-      behavior: result?.behavior ?? tracker.features(),
+      behavior,
     });
   });
 
   const officer: OfficerContext = {
-    features,
+    features: () => features,
     // Never the officer's own earlier blend: asking twice would count its opinion twice.
     checkBot: () => checkBot ?? rules?.bot ?? null,
     // The officer's blended verdict is the passport's: stamp, MRZ and report follow it.
