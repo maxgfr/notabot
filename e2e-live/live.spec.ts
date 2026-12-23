@@ -15,12 +15,7 @@ test("the site and the script tag work from GitHub Pages", async ({ page, reques
       },
     )
     .toBe("bot");
-  for (const path of [
-    "/cdn/notabot.js",
-    "/cdn/models.json",
-    "/cdn/recommended.json",
-    "/fr/",
-  ]) {
+  for (const path of ["/cdn/notabot.js", "/cdn/models.json", "/cdn/recommended.json", "/fr/"]) {
     expect((await request.get(path)).ok(), path).toBe(true);
   }
   expect(problems).toEqual([]);
