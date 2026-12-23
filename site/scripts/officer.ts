@@ -25,6 +25,8 @@ type Mode = "key" | "proxy" | "local";
 
 /** How long the visitor waits for an answer before the page gives up. */
 const TIMEOUT_MS = 30_000;
+/** The same for a connection test, which only lists the models: a visitor's own server is near. */
+const TEST_TIMEOUT_MS = { provider: 10_000, endpoint: 5_000 };
 
 export interface OfficerContext {
   /** The features the page shows (of the latest check, or of arrival), or null before any. */
@@ -323,11 +325,14 @@ export function mountOfficer(ctx: OfficerContext): void {
     const s = await settings();
     if (!s) return say(t("officer.needModel"), "bad");
     say(t("officer.testing"));
-    const result = await testConnection(s);
-    say(
-      result.ok ? kept(t("officer.ok")) : (result.message ?? result.reason),
-      result.ok ? "ok" : "bad",
-    );
+    const timeoutMs = TEST_TIMEOUT_MS[s.customEndpoint ? "endpoint" : "provider"];
+    const result = await testConnection(s, { timeoutMs });
+    if (result.ok) return say(kept(t("officer.ok")), "ok");
+    if (result.reason === "timeout")
+      return say(t("officer.timeout", { s: timeoutMs / 1000 }), "bad");
+    if (result.reason === "cors") return say(t("officer.unreachable"), "bad");
+    // What the server said, in its own words, when it said something.
+    say(result.message ?? t("officer.failed", { status: result.status ?? result.reason }), "bad");
   });
 
   form.addEventListener("submit", async (e) => {
@@ -372,7 +377,10 @@ export function mountOfficer(ctx: OfficerContext): void {
       if (reason?.name === "AbortError") say(t("officer.cancelled"));
       else if (error instanceof DOMException && error.name === "TimeoutError")
         say(t("officer.timeout", { s: TIMEOUT_MS / 1000 }), "bad");
-      else say(describeError(error, s.apiKey).message, "bad");
+      else {
+        const { code, message } = describeError(error, s.apiKey);
+        say(code === "auth-or-network" ? t("officer.unreachable") : message, "bad");
+      }
     } finally {
       ask.disabled = false;
       cancel.hidden = true;

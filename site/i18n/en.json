@@ -115,6 +115,8 @@
   "officer.cancel": "Cancel",
   "officer.cancelled": "Cancelled.",
   "officer.timeout": "No answer within {s} s: the model is too slow or unreachable.",
+  "officer.unreachable": "No answer the page can read: the address is wrong, the key was refused, the server does not accept this page, or you are offline.",
+  "officer.failed": "The server refused the test ({status}).",
   "officer.skipped": "The rules decided alone ({p} %): a second opinion would not change the verdict, but here is what the model says.",
   "report.local": "Local second opinion (a logistic regression trained on the benchmark, no key, no network): bot probability {p} %, from {reasons}.",
   "report.localNone": "Local second opinion: nothing it learned to weigh.",

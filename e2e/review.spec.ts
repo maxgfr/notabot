@@ -191,3 +191,22 @@ test("a provider list that did not load is said, and asked for again", async ({ 
   await expect.poll(() => page.locator("#provider option").count()).toBeGreaterThan(1);
   await expect(status).toHaveText("");
 });
+
+test("a connection test without an answer is explained in the page's language", async ({
+  page,
+}) => {
+  await page.goto("/notabot/fr/");
+  await page.locator("#officer").scrollIntoViewIfNeeded();
+  await expect(page.locator("#provider")).toBeEnabled();
+  await page.locator('input[name="mode"][value="proxy"]').check();
+  await page.locator("#endpoint").fill("http://localhost:4318/mock/v1");
+  const status = page.locator("#officer-status");
+  // A server that takes the request and never answers.
+  await page.route("**/mock/v1/models", () => {});
+  await page.locator("#test-model").click();
+  await expect(status).toHaveText(/^Pas de réponse en 5 s/, { timeout: 10_000 });
+  await page.unroute("**/mock/v1/models");
+  await page.route("**/mock/v1/models", (route) => route.abort());
+  await page.locator("#test-model").click();
+  await expect(status).toHaveText(/^Aucune réponse lisible/);
+});

@@ -115,6 +115,8 @@
   "officer.cancel": "Annuler",
   "officer.cancelled": "Annulé.",
   "officer.timeout": "Pas de réponse en {s} s : le modèle est trop lent ou injoignable.",
+  "officer.unreachable": "Aucune réponse lisible par la page : l'adresse est fausse, la clé a été refusée, le serveur n'accepte pas cette page, ou vous êtes hors ligne.",
+  "officer.failed": "Le serveur a refusé le test ({status}).",
   "officer.skipped": "Les règles ont tranché seules ({p} %) : un second avis ne changerait pas le verdict, mais voici ce qu'en dit le modèle.",
   "report.local": "Second avis local (une régression logistique entraînée sur le benchmark, sans clé ni réseau) : probabilité de robot {p} %, d'après {reasons}.",
   "report.localNone": "Second avis local : rien de ce qu'il a appris à peser.",
