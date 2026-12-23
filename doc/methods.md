@@ -161,7 +161,8 @@ signed by the server (two challenges cost a script twice), both playable from th
   each, a pointer that travelled to each one (a script or an agent jumps straight onto it), no gap
   under 120 ms, and a person's uneven pace.
 - **Keyboard** (`judgeKeySlide`): trusted arrow keys with a person's uneven rhythm, or a held key
-  that took a person's time.
+  that took a person's time. The slider announces its zone and whether the handle is in it: what is
+  judged is the gesture, never whether the zone was found.
 - **On the server** (`/slide`): the gesture must fit the server's own clock (the step was shown
   after the token was issued, the gesture took its time, a person needs time to react); a gesture
   is refused when it was seen before (a recording plays once); a few attempts per token and per IP;

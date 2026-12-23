@@ -534,8 +534,8 @@ the platform gives them (Cloudflare's `request.cf`, a trusted proxy, `node:http2
 - Front-end detection is advisory until a server checks the proof of work and signs the token.
 - Privacy tools (Brave, Firefox fingerprinting protection, canvas blockers) change some readings;
   they count as weak evidence, never as a verdict alone.
-- The slider and the targets both have a keyboard path, and behaviour never decides alone without
-  a pointer; the extra step is friction, so still offer another way through for people who need
+- The slider and the targets both have a keyboard path, the slider tells a screen reader where its
+  zone is and whether the handle is in it, and behaviour never decides alone without a pointer; the extra step is friction, so still offer another way through for people who need
   it.
 - See [What it catches, what it doesn't](#what-it-catches-what-it-doesnt): source-patched
   browsers, AI agents in real browsers and human farms need the server's signals.

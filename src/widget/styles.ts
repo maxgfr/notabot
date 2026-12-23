@@ -88,6 +88,10 @@ export const STYLES = `
 }
 .slide { display: grid; gap: 8px; }
 .hint { margin: 0; font-size: 13px; color: var(--muted); }
+.spoken {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
 .track {
   position: relative; height: 34px; border-radius: 8px;
   background: color-mix(in srgb, var(--line) 45%, transparent);

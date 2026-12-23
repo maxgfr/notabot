@@ -567,7 +567,7 @@ export class NotabotCheck extends Base {
     const wrap = el("div", { class: "slide" });
     const hint = el(
       "p",
-      { class: "hint" },
+      { class: "hint", id: "notabot-slide-hint" },
       this.#slides ? this.#t("slideRetry") : this.#t("slideHint"),
     );
     const track = el("div", { class: "track" });
@@ -582,20 +582,34 @@ export class NotabotCheck extends Base {
       role: "slider",
       tabindex: "0",
       "aria-label": this.#t("slideLabel"),
+      "aria-describedby": "notabot-slide-hint notabot-slide-zone",
       "aria-valuemin": "0",
       "aria-valuemax": "100",
       "aria-valuenow": "0",
     });
+    // Where the zone is, in the handle's own numbers, for whoever cannot see it. The page shows it
+    // already: what is judged is the gesture, not whether the zone was found.
+    const range = el(
+      "span",
+      { class: "spoken", id: "notabot-slide-zone" },
+      this.#t("slideZone")
+        .replace("{from}", String(Math.ceil(zoneStart)))
+        .replace("{to}", String(Math.floor(zoneStart + 14))),
+    );
     track.append(zone, handle);
-    wrap.append(hint, track);
+    wrap.append(hint, range, track);
 
     let pos = 0;
     const place = (p: number) => {
       pos = Math.min(100, Math.max(0, p));
       handle.style.left = `${pos}%`;
-      handle.setAttribute("aria-valuenow", String(Math.round(pos)));
+      const now = String(Math.round(pos));
+      handle.setAttribute("aria-valuenow", now);
+      const where = landed() ? "slideIn" : pos < zoneStart ? "slideBefore" : "slideAfter";
+      handle.setAttribute("aria-valuetext", this.#t(where).replace("{p}", now));
     };
     const landed = () => pos >= zoneStart && pos <= zoneStart + 14;
+    place(0);
     const judge = (local: boolean, gesture: Gesture) =>
       this.#judge(local, { ...gesture, landed: landed() }, handle);
 
@@ -634,6 +648,8 @@ export class NotabotCheck extends Base {
       // A press that goes nowhere, or that the system took over, is not a try: only a drag is.
       if (cancelled || !samples.some((s) => Math.abs(s.x - grabbed.x) >= 4))
         return place(grabbed.pos);
+      // The click that ends a drag must not send the keys pressed before it as a second try.
+      keyTimes = [];
       const r = track.getBoundingClientRect();
       judge(judgeSlide(samples, landed()).passed, {
         samples,
@@ -645,6 +661,18 @@ export class NotabotCheck extends Base {
 
     let keyTimes: number[] = [];
     let keysTrusted = true;
+    const submitKeys = (isTrusted: boolean) => {
+      const trusted = keysTrusted && isTrusted;
+      const gesture = { keyTimes, keysTrusted: trusted, position: pos };
+      keyTimes = [];
+      keysTrusted = true;
+      judge(judgeKeySlide(gesture.keyTimes, trusted, landed()), gesture);
+    };
+    // A screen reader on a phone moves the slider with arrow keys, then has no Enter to press: its
+    // double tap is a click. A click with no arrow key before it (a drag's end, a tap) is not a try.
+    handle.addEventListener("click", (e) => {
+      if (keyTimes.length) submitKeys(e.isTrusted);
+    });
     handle.addEventListener("keydown", (e) => {
       const step =
         e.key === "ArrowRight" || e.key === "ArrowUp"
@@ -659,11 +687,7 @@ export class NotabotCheck extends Base {
         place(pos + step);
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        const trusted = keysTrusted && e.isTrusted;
-        const gesture = { keyTimes, keysTrusted: trusted, position: pos };
-        keyTimes = [];
-        keysTrusted = true;
-        judge(judgeKeySlide(gesture.keyTimes, trusted, landed()), gesture);
+        submitKeys(e.isTrusted);
       }
     });
     return wrap;

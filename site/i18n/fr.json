@@ -94,7 +94,7 @@
   "limits.forgeable": "Dans la page seule, un verdict peut être falsifié : un bot peut sauter le script ou rejouer un bon résultat. Pour bloquer, il faut la moitié serveur (le Worker), qui vérifie la preuve de travail et signe le jeton.",
   "limits.privacy": "Les outils vie privée (Brave, la protection anti-empreinte de Firefox, les bloqueurs de canvas) changent certaines mesures. Ils comptent comme indices faibles, jamais comme verdict à eux seuls.",
   "limits.model": "L'agent IA donne un second avis. Une règle décisive, comme navigator.webdriver, n'est jamais balayée par lui.",
-  "limits.access": "Le curseur et les cibles se jouent tous deux au clavier, et le comportement ne décide jamais seul sans pointeur. L'étape en plus est une friction pour les scripts ; proposez un autre chemin à qui en a besoin.",
+  "limits.access": "Le curseur et les cibles se jouent tous deux au clavier et avec un lecteur d'écran, et le comportement ne décide jamais seul sans pointeur. L'étape en plus est une friction pour les scripts ; proposez un autre chemin à qui en a besoin.",
   "footer.source": "Construit d'après",
   "footer.video": "« En vrai, les captchas… c'est encore utile ? » de V2F pour overfl0w",
   "footer.license": "MIT, open source",

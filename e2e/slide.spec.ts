@@ -150,3 +150,32 @@ test("signed mode: targets pressed in order, by mouse then by keyboard", async (
   });
   expect(await verify.json()).toMatchObject({ success: true, verdict: "human" });
 });
+
+test("signed mode: the slider can be finished from what a screen reader is told", async ({
+  page,
+}) => {
+  await doubtfulVerify(page);
+  await page.goto("/worker.html");
+  await widget(page).locator("button.seal").click();
+  await expect.poll(() => state(page), { timeout: 20_000 }).toBe("challenge");
+  const handle = widget(page).getByRole("slider");
+  await expect(handle).toHaveAccessibleDescription(/The zone goes from \d+ to \d+\./);
+  await expect(handle).toHaveAttribute("aria-valuetext", "0, before the zone");
+  await handle.focus();
+  // Never past what is announced: the zone starts at 83 at the latest, two units a press.
+  for (let i = 0; i < 45; i++) {
+    if ((await handle.getAttribute("aria-valuetext"))?.endsWith("in the zone")) break;
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(30 + (i % 3) * 20);
+  }
+  const [from, to] = ((await widget(page).locator("#notabot-slide-zone").textContent()) ?? "")
+    .match(/\d+/g)
+    ?.map(Number) as [number, number];
+  const at = Number(await handle.getAttribute("aria-valuenow"));
+  expect(at).toBeGreaterThanOrEqual(from);
+  expect(at).toBeLessThanOrEqual(to);
+  // The double tap of a phone's screen reader is a click, with no Enter key.
+  await page.waitForTimeout(400);
+  await handle.click();
+  await expect.poll(() => state(page)).toBe("human");
+});

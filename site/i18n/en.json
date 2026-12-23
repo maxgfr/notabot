@@ -94,7 +94,7 @@
   "limits.forgeable": "In the page alone, a verdict can be forged: a bot can skip the script or replay a good result. Enforcement needs the server half (the Worker), which checks the proof of work and signs the token.",
   "limits.privacy": "Privacy tools (Brave, Firefox's fingerprinting protection, canvas blockers) change some readings. They count as weak evidence, never as a verdict on their own.",
   "limits.model": "The AI officer gives a second opinion. A decisive rule, such as navigator.webdriver, is never argued away by it.",
-  "limits.access": "The slider and the targets both work from the keyboard, and behaviour never decides alone when there is no pointer. The extra step is friction for scripts; offer another way through for people who need it.",
+  "limits.access": "The slider and the targets both work from the keyboard and with a screen reader, and behaviour never decides alone when there is no pointer. The extra step is friction for scripts; offer another way through for people who need it.",
   "footer.source": "Built after",
   "footer.video": "“En vrai, les captchas… c'est encore utile ?” by V2F for overfl0w",
   "footer.license": "MIT, open source",
