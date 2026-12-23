@@ -297,12 +297,14 @@ ${buildPrompt(f)}`
     });
   });
 
+  const early = new Set<HTMLInputElement>();
   const officer: OfficerContext = {
     features: () => features,
     // Never the officer's own earlier blend: asking twice would count its opinion twice.
     checkBot: () => checkBot ?? rules?.bot ?? null,
     // The officer's blended verdict is the passport's: stamp, MRZ and report follow it.
     onVerdict: (bot) => settle(verdictOf(bot), bot),
+    early,
   };
   // The AI stack and the provider catalog load when the visitor nears the officer, not before.
   const section = $("officer");
@@ -325,8 +327,12 @@ ${buildPrompt(f)}`
   );
   observer.observe(section);
   section.addEventListener("focusin", load, { once: true });
+  const form = $("officer-form");
+  form.addEventListener("change", (e) => {
+    if (!mounted) early.add(e.target as HTMLInputElement);
+  });
   // A submit before the module arrives must not reload the page.
-  $("officer-form").addEventListener("submit", (e) => {
+  form.addEventListener("submit", (e) => {
     if (!mounted) e.preventDefault();
     load();
   });

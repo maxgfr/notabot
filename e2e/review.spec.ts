@@ -134,3 +134,29 @@ test("the officer is sent the prompt the page shows, even without a check", asyn
   const [system, user] = messages;
   expect(shown).toBe(`system:\n${system?.content}\n\nuser:\n${user?.content}`);
 });
+
+test("two tabs: changing the model in one keeps the address changed in the other", async ({
+  page,
+  context,
+}) => {
+  const open = async (tab: Page) => {
+    await tab.goto("/notabot/");
+    await tab.locator("#officer").scrollIntoViewIfNeeded();
+    await expect(tab.locator("#provider")).toBeEnabled();
+  };
+  const set = async (tab: Page, id: string, value: string) => {
+    await tab.locator(id).fill(value);
+    await tab.locator(id).blur();
+  };
+  await open(page);
+  await page.locator('input[name="mode"][value="proxy"]').check();
+  await set(page, "#endpoint", "https://old.example/v1");
+  const other = await context.newPage();
+  await open(other);
+  await expect(other.locator("#endpoint")).toHaveValue("https://old.example/v1");
+  await set(page, "#endpoint", "https://new.example/v1");
+  await set(other, "#proxy-model", "small-one");
+  await open(page);
+  await expect(page.locator("#endpoint")).toHaveValue("https://new.example/v1");
+  await expect(page.locator("#proxy-model")).toHaveValue("small-one");
+});

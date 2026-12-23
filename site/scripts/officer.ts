@@ -32,6 +32,8 @@ export interface OfficerContext {
   /** The score of the latest check, without the officer: every answer is blended with this one. */
   checkBot(): number | null;
   onVerdict(bot: number): void;
+  /** Fields of the form changed before this module arrived. */
+  early: ReadonlySet<HTMLInputElement>;
 }
 
 /** Where llm-connect keeps this page's settings: `<prefix>-llm-key` in the tab, `<prefix>-secrets`. */
@@ -90,15 +92,23 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const CHOICES_KEY = "notabot-site-officer";
 const CHOICE_FIELDS = ["endpoint", "proxy-model", "local-endpoint", "local-model"];
 
-function keepChoices(form: HTMLFormElement): void {
-  const mode = form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value ?? "key";
-  const choices: Record<string, string> = { mode };
-  for (const id of CHOICE_FIELDS) {
-    const { type, value } = $<HTMLInputElement>(id);
-    // An address that holds a password or a token (or that would be refused) is not kept.
-    if (type !== "url" || (proxySettings(value.trim()) && !value.includes("?")))
-      choices[id] = value.trim();
-  }
+function keptChoices(): Record<string, unknown> {
+  try {
+    const kept = JSON.parse(localStorage.getItem(CHOICES_KEY) ?? "null");
+    if (kept && typeof kept === "object" && !Array.isArray(kept)) return kept;
+  } catch {}
+  return {};
+}
+
+/** Keeps the field just changed, and leaves the others as another tab may have set them. */
+function keepChoice(field: HTMLInputElement): void {
+  const name = field.name === "mode" ? "mode" : field.id;
+  if (name !== "mode" && !CHOICE_FIELDS.includes(name)) return;
+  const choices = keptChoices();
+  const value = field.value.trim();
+  // An address that holds a password or a token (or that would be refused) is not kept.
+  if (field.type === "url" && (!proxySettings(value) || value.includes("?"))) delete choices[name];
+  else choices[name] = value;
   try {
     localStorage.setItem(CHOICES_KEY, JSON.stringify(choices));
   } catch {}
@@ -106,18 +116,14 @@ function keepChoices(form: HTMLFormElement): void {
 
 /** Puts them back, except where the visitor chose something before this module arrived. */
 function restoreChoices(form: HTMLFormElement): void {
-  let choices: Record<string, unknown> | null = null;
-  try {
-    choices = JSON.parse(localStorage.getItem(CHOICES_KEY) ?? "null");
-  } catch {}
-  if (!choices || typeof choices !== "object") return;
+  const choices = keptChoices();
   for (const id of CHOICE_FIELDS) {
     const field = $<HTMLInputElement>(id);
     const kept = choices[id];
     if (typeof kept === "string" && field.value === field.defaultValue) field.value = kept;
   }
   const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="mode"]')];
-  const kept = radios.find((r) => r.value === choices?.mode);
+  const kept = radios.find((r) => r.value === choices.mode);
   if (kept && radios.find((r) => r.checked)?.defaultChecked) kept.checked = true;
 }
 
@@ -272,7 +278,8 @@ export function mountOfficer(ctx: OfficerContext): void {
       say("");
     });
   }
-  form.addEventListener("change", () => keepChoices(form));
+  ctx.early.forEach(keepChoice);
+  form.addEventListener("change", (e) => keepChoice(e.target as HTMLInputElement));
   // This module loads late: a choice made before it arrived still counts.
   showMode(form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value ?? "key");
 
