@@ -254,6 +254,8 @@ export class NotabotCheck extends Base {
     // The slider settles doubt; it never overturns a decisive "bot" from the signals.
     if (challenged && verdict === "human" && bot >= THRESHOLDS.bot) verdict = "bot";
     else if (challenged && verdict === "human") bot = Math.min(bot, 0.3);
+    // Failed for good: the score, the unsigned token and the verdict say the same thing.
+    else if (challenged) bot = Math.max(bot, THRESHOLDS.bot);
     this.#bot = bot;
     if (server) {
       this.#token = server.token;

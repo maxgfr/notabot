@@ -29,8 +29,9 @@ const TIMEOUT_MS = 30_000;
 export interface OfficerContext {
   /** Features of the latest check, or null before any. */
   features(): Features | null;
-  rulesBot(): number | null;
-  onVerdict(bot: number, verdict: string): void;
+  /** The score of the latest check, without the officer: every answer is blended with this one. */
+  checkBot(): number | null;
+  onVerdict(bot: number): void;
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -262,9 +263,9 @@ export function mountOfficer(ctx: OfficerContext): void {
       });
       $("answer").textContent = result.text || "—";
       if (!result.verdict) return say(t("officer.unreadable"), "bad");
-      const rulesBot = ctx.rulesBot() ?? 0;
+      const rulesBot = ctx.checkBot() ?? 0;
       const bot = blend(rulesBot, botProbabilityOf(result.verdict));
-      ctx.onVerdict(bot, result.verdict.verdict);
+      ctx.onVerdict(bot);
       const line = t("officer.verdict", {
         model: name,
         verdict: t(`stamp.${result.verdict.verdict}`),

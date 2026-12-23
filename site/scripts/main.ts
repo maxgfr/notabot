@@ -1,7 +1,7 @@
 import type { CheckResult } from "../../src/index";
 import { classifyLocal } from "../../src/llm/local";
 import { buildPrompt, type Features, SYSTEM_PROMPT, toFeatures } from "../../src/llm/prompt";
-import { RULES, type ScoreResult, score, verdictOf } from "../../src/score/index";
+import { RULES, type ScoreResult, score, type Verdict, verdictOf } from "../../src/score/index";
 import { collect } from "../../src/signals/index";
 import type { NotabotSignals } from "../../src/signals/types";
 import { identify, smartSignals } from "../../src/smart/index";
@@ -20,7 +20,10 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 let signals: NotabotSignals | null = null;
 let rules: ScoreResult | null = null;
 let result: CheckResult | null = null;
-let finalBot: number | null = null;
+/** The score the last check settled on, the extra step included: what the officer's opinion joins. */
+let checkBot: number | null = null;
+/** What the passport is stamped with, and so what the report downloads. Null while unstamped. */
+let settled: { verdict: Verdict | null; bot: number | null } | null = null;
 // The same recording the widget scores, started on arrival.
 const tracker = sharedTracker();
 
@@ -160,9 +163,28 @@ function renderReport(r: ScoreResult, bot: number): void {
   }
 }
 
-function press(kind: "human" | "unsure" | "bot" | "error"): void {
+function press(kind: Verdict | "error", bot: number | null): void {
+  settled = { verdict: kind === "error" ? null : kind, bot };
   stamp($("stamp-zone"), kind, t(`stamp.${kind}`), lang);
   $("passport").dataset.verdict = kind;
+}
+
+/** Stamps a verdict and fills in everything that repeats it. */
+function settle(verdict: Verdict, bot: number): void {
+  press(verdict, bot);
+  if (signals) fillPassport(signals, t(`stamp.${verdict}`));
+  if (rules) renderReport(rules, bot);
+}
+
+/** Takes a check's readings and its verdict as they stand. */
+function adopt(checked: CheckResult, verdict: Verdict, bot: number): void {
+  result = checked;
+  signals = checked.signals;
+  rules = checked.rules;
+  checkBot = bot;
+  renderLedger(signals, rules);
+  settle(verdict, bot);
+  showPrompt(features());
 }
 
 function onSteps(widget: NotabotCheck): void {
@@ -189,22 +211,16 @@ function onSteps(widget: NotabotCheck): void {
       for (const li of steps) li.dataset.state = "";
       $("stamp-zone").replaceChildren();
       delete $("passport").dataset.verdict;
+      settled = null;
+      if (signals) fillPassport(signals, null);
     }
-    if (state === "challenge") press("unsure");
-    if (state === "error") press("error");
+    if (state === "challenge" && widget.result) adopt(widget.result, "unsure", widget.result.bot);
+    if (state === "error") press("error", null);
     $("force-slider").hidden = state !== "human";
   });
   widget.addEventListener("notabot:verdict", (e) => {
     const d = (e as CustomEvent<VerdictDetail>).detail;
-    result = d.result;
-    signals = d.result.signals;
-    rules = d.result.rules;
-    finalBot = d.bot;
-    press(d.verdict);
-    fillPassport(signals, t(`stamp.${d.verdict}`));
-    renderLedger(signals, rules);
-    renderReport(rules, d.bot);
-    showPrompt(features());
+    adopt(d.result, d.verdict, d.bot);
   });
 }
 
@@ -250,11 +266,12 @@ async function start(): Promise<void> {
   $("download-report").addEventListener("click", () => {
     if (!signals) return;
     const f = features();
-    const bot = finalBot ?? rules?.bot ?? null;
+    // The stamp's verdict; before any, what the rules say on arrival.
+    const final = settled ?? (rules ? { verdict: verdictOf(rules.bot), bot: rules.bot } : null);
     const answer = $("answer").textContent ?? "";
     download("notabot-report.json", {
-      verdict: bot === null ? null : verdictOf(bot),
-      bot,
+      verdict: final?.verdict ?? null,
+      bot: final?.bot ?? null,
       flags: rules?.flags ?? [],
       signed: result?.signed ?? false,
       features: f,
@@ -274,15 +291,10 @@ ${buildPrompt(f)}`
 
   const officer: OfficerContext = {
     features,
-    rulesBot: () => finalBot ?? rules?.bot ?? null,
+    // Never the officer's own earlier blend: asking twice would count its opinion twice.
+    checkBot: () => checkBot ?? rules?.bot ?? null,
     // The officer's blended verdict is the passport's: stamp, MRZ and report follow it.
-    onVerdict: (bot) => {
-      finalBot = bot;
-      const verdict = verdictOf(bot);
-      press(verdict);
-      if (signals) fillPassport(signals, t(`stamp.${verdict}`));
-      if (rules) renderReport(rules, bot);
-    },
+    onVerdict: (bot) => settle(verdictOf(bot), bot),
   };
   // The AI stack and the provider catalog load when the visitor nears the officer, not before.
   const section = $("officer");

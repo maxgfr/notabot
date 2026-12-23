@@ -1,8 +1,59 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
+import { realChrome } from "../tests/fixtures";
 
 // Defects found by reading the code again: each test fails without its fix.
 
 const check = (page: Page) => page.locator("notabot-check");
+const state = (page: Page) =>
+  check(page).evaluate((el) => (el as unknown as { state: string }).state);
+
+/** Runs the demo's check on these readings, whatever this runner's browser is. */
+async function checkWith(page: Page, signals: ReturnType<typeof realChrome>): Promise<void> {
+  await page.goto("/notabot/");
+  await expect(page.locator(".ledger-group")).toHaveCount(7);
+  await check(page).evaluate((el, given) => {
+    (el as unknown as { signals: unknown }).signals = given;
+  }, signals);
+  await check(page).locator("button.seal").click();
+}
+
+/** Points the officer at a model that always answers this. */
+async function officerSays(page: Page, verdict: string, confidence: number): Promise<void> {
+  await page.route("**/mock/v1/chat/completions", (route) =>
+    route.fulfill({
+      json: {
+        id: "1",
+        object: "chat.completion",
+        created: 1,
+        model: "mock",
+        choices: [
+          {
+            index: 0,
+            message: {
+              role: "assistant",
+              content: JSON.stringify({ reasons: [], verdict, confidence }),
+            },
+            finish_reason: "stop",
+          },
+        ],
+      },
+    }),
+  );
+  await page.locator("#officer").scrollIntoViewIfNeeded();
+  await expect(page.locator("#provider")).toBeEnabled();
+  await page.locator('input[name="mode"][value="proxy"]').check();
+  await page.locator("#endpoint").fill("http://localhost:4318/mock/v1");
+  await page.locator("#proxy-model").fill("mock");
+}
+
+async function report(page: Page) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#download-report").click(),
+  ]);
+  return JSON.parse(await readFile(await download.path(), "utf8"));
+}
 
 test.describe("the origin's private file system", () => {
   for (const [answer, expected] of [
@@ -23,4 +74,45 @@ test.describe("the origin's private file system", () => {
       );
       expect(privacy).toEqual(expected);
     });
+});
+
+test("an extra step failed three times is refused everywhere, the report and the token included", async ({
+  page,
+}) => {
+  await checkWith(page, realChrome());
+  await expect.poll(() => state(page), { timeout: 20_000 }).toBe("human");
+  await check(page).evaluate((el) => el.setAttribute("challenges", "slide"));
+  await page.locator("#force-slider").click();
+  // While the step is on, neither the stamp nor the report says "admitted".
+  await expect(page.locator(".stamp-unsure")).toBeVisible();
+  expect(await report(page)).toMatchObject({ verdict: "unsure" });
+  await check(page).locator(".handle").focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
+  await expect.poll(() => state(page)).toBe("bot");
+  await expect(page.locator(".stamp-bot")).toBeVisible();
+  const file = await report(page);
+  expect(file.verdict).toBe("bot");
+  await expect(page.locator("#report-total")).toContainText(`${Math.round(file.bot * 100)} %`);
+  const token = await check(page).evaluate((el) => (el as unknown as { token: string }).token);
+  const claims = JSON.parse(Buffer.from(token.slice("unsigned.".length), "base64url").toString());
+  expect(claims).toMatchObject({ verdict: "bot", bot: file.bot });
+});
+
+test("asking the officer twice gives the same score as asking once", async ({ page }) => {
+  // A graphics card that draws slowly: 30 %, admitted, and not decided by the rules alone.
+  const slow = realChrome();
+  if (slow.hardware.webgl) slow.hardware.webgl.renderMs = 70;
+  await checkWith(page, slow);
+  await expect.poll(() => state(page), { timeout: 20_000 }).toBe("human");
+  await officerSays(page, "bot", 0.5);
+  const status = page.locator("#officer-status");
+  const scores: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    await page.locator("#ask-model").click();
+    await expect(page.locator("#ask-model")).toBeEnabled();
+    await expect(status).toContainText("bot probability");
+    scores.push(/bot probability (\d+) %/.exec((await status.textContent()) ?? "")?.[1] ?? "");
+  }
+  expect(new Set(scores).size).toBe(1);
+  expect(String(Math.round((await report(page)).bot * 100))).toBe(scores[0]);
 });
