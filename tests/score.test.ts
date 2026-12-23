@@ -133,11 +133,27 @@ describe("verdicts and blending", () => {
     expect(blend(0.5, 0)).toBeCloseTo(0.201, 3);
     expect(blend(0.5, 1)).toBeCloseTo(0.799, 3);
     // An unsure model (0.5) moves nothing; a decided rule set is never argued with.
-    expect(blend(0.6, 0.5)).toBeCloseTo(0.6 ** 0.7 / (0.6 ** 0.7 + 0.4 ** 0.7), 3);
+    for (const rules of [0.1, 0.3, 0.6, 0.9]) expect(blend(rules, 0.5)).toBe(rules);
     expect(blend(0.99, 0)).toBe(0.99);
     expect(blend(0.02, 1)).toBe(0.02);
     expect(rulesDecided(0.96)).toBe(true);
     expect(rulesDecided(0.5)).toBe(false);
+  });
+
+  test("a model weighs as much as it is sure, and only towards its own answer", () => {
+    // 30 % by the rules, a model that cannot tell: no extra step for the visitor.
+    expect(verdictOf(blend(0.3, 0.5))).toBe("human");
+    expect(blend(0.5, 0.75)).toBeCloseTo(0.541, 3);
+    for (const rules of [0.1, 0.34, 0.5, 0.7, 0.9]) {
+      let last = 0;
+      for (let model = 0; model <= 1; model += 0.05) {
+        const bot = blend(rules, model);
+        expect(bot).toBeGreaterThanOrEqual(last);
+        if (model < 0.499) expect(bot).toBeLessThanOrEqual(rules);
+        if (model > 0.501) expect(bot).toBeGreaterThanOrEqual(rules);
+        last = bot;
+      }
+    }
   });
 
   test("a confident model saying bot where the rules said human raises doubt", () => {

@@ -669,14 +669,20 @@ const logit = (p: number) => {
 
 /**
  * Blends the rules with a model's opinion in log-odds, the rules weighing `rulesWeight` (default
- * 0.7). `modelBot` carries the model's confidence (0.5 ± confidence / 2): an unsure model moves
- * nothing. A model confidently saying "bot" where the rules said human makes the verdict at least
- * "unsure", so the visitor gets the slider: the model can catch what the rules missed.
+ * 0.7) against a model sure of itself, and more against one that is not. `modelBot` carries the
+ * model's confidence (0.5 ± confidence / 2): an unsure model moves nothing, and none moves the
+ * score away from its own answer. A model confidently saying "bot" where the rules said human makes
+ * the verdict at least "unsure", so the visitor gets the slider: the model can catch what the rules
+ * missed.
  */
 export function blend(rulesBot: number, modelBot: number | null, rulesWeight = 0.7): number {
   if (modelBot === null || rulesDecided(rulesBot)) return rulesBot;
-  const w = Math.min(1, Math.max(0, rulesWeight));
-  let bot = 1 / (1 + Math.exp(-(w * logit(rulesBot) + (1 - w) * logit(modelBot))));
+  const confidence = Math.min(1, Math.abs(modelBot - 0.5) * 2);
+  if (!confidence) return rulesBot;
+  const share = (1 - Math.min(1, Math.max(0, rulesWeight))) * confidence;
+  let bot = 1 / (1 + Math.exp(-((1 - share) * logit(rulesBot) + share * logit(modelBot))));
+  // A faint "bot" about a session the rules find worse must not bring the score down.
+  bot = modelBot > 0.5 ? Math.max(bot, rulesBot) : Math.min(bot, rulesBot);
   if (modelBot >= CONFIDENT_BOT && bot < THRESHOLDS.unsure) bot = THRESHOLDS.unsure;
   return Math.round(bot * 1000) / 1000;
 }
