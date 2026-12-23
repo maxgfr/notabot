@@ -34,6 +34,56 @@ export interface OfficerContext {
   onVerdict(bot: number): void;
 }
 
+/** Where llm-connect keeps this page's settings: `<prefix>-llm-key` in the tab, `<prefix>-secrets`. */
+const STORE_PREFIX = "notabot-site";
+
+/** Drops the tab's copy of the key, which would outlive a reload. */
+function dropTabCopy(): boolean {
+  const name = `${STORE_PREFIX}-llm-key`;
+  try {
+    sessionStorage.removeItem(name);
+    return sessionStorage.getItem(name) === null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Removes the remembered key from the device, and says whether it is gone: llm-connect removes it
+ * too, but keeps quiet when the browser refuses.
+ */
+function dropDeviceCopy(): Promise<boolean> {
+  return new Promise((resolve) => {
+    try {
+      const request = indexedDB.open(`${STORE_PREFIX}-secrets`);
+      // No database yet, so no key: leave none behind.
+      request.onupgradeneeded = () => {
+        request.transaction?.abort();
+        resolve(true);
+      };
+      request.onerror = () => resolve(false);
+      request.onsuccess = () => {
+        const db = request.result;
+        const done = (gone: boolean) => {
+          db.close();
+          resolve(gone);
+        };
+        try {
+          const removal = db.transaction("kv", "readwrite");
+          removal.objectStore("kv").delete("api-key");
+          // On commit only: until then the browser can still take it back.
+          removal.oncomplete = () => done(true);
+          removal.onabort = () => done(false);
+        } catch {
+          done(false);
+        }
+      };
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 /** The way in, the endpoints and their models, for the next visit. No key: llm-connect holds it. */
@@ -83,7 +133,7 @@ export function mountOfficer(ctx: OfficerContext): void {
   const cancel = $<HTMLButtonElement>("cancel-model");
   const store = visitorStore({
     catalogUrl: new URL(`${root}cdn/models.json`, location.href).href,
-    storageKey: "notabot-site",
+    storageKey: STORE_PREFIX,
     // The page says nothing leaves it: the list this site was published with is enough.
     live: false,
   });
@@ -99,6 +149,8 @@ export function mountOfficer(ctx: OfficerContext): void {
   // The settings work for the page, but the browser refused to keep them (storage full, or
   // blocked): an origin shared with other sites can be filled by any of them.
   let notKept = false;
+  /** The removal of the remembered key under way: the settings are not read in the middle of it. */
+  let forgetting = Promise.resolve();
   const kept = (text: string) => (notKept ? `${text} ${t("officer.notKept")}` : text);
 
   const say = (text: string, kind: "" | "ok" | "bad" = "") => {
@@ -160,6 +212,8 @@ export function mountOfficer(ctx: OfficerContext): void {
         : "";
   }
 
+  // Earlier versions of this page left the key in the tab.
+  dropTabCopy();
   store.subscribe(render);
   store.open();
   // Disabled until here: a key typed before its provider is shown could go to another one.
@@ -189,11 +243,22 @@ export function mountOfficer(ctx: OfficerContext): void {
   // Every change of the draft draws the form again, this box included: the draft has to know.
   remember.addEventListener("change", () => {
     store.setRememberKey(remember.checked);
-    const { saved, canSave } = store.getState();
-    if (remember.checked || !saved?.rememberKey) return;
     // Unticked: the copy on this device goes now, not with the next question.
-    (canSave ? store.save() : store.clear()).catch(() => {});
+    if (!remember.checked) forgetting = forget();
   });
+
+  /** Takes the key off this device. The page keeps it, and the provider and model stay chosen. */
+  async function forget(): Promise<void> {
+    const key = apiKey.value.trim();
+    apiKey.disabled = true;
+    await store.clear().catch(() => {});
+    store.setApiKey(key);
+    apiKey.value = key;
+    if (store.getState().canSave) await store.save().catch(() => {});
+    const gone = [dropTabCopy(), await dropDeviceCopy()].every(Boolean);
+    apiKey.disabled = false;
+    say(t(gone ? "officer.forgotten" : "officer.notForgotten"), gone ? "ok" : "bad");
+  }
 
   const showMode = (value: string) => {
     mode = value as Mode;
@@ -223,12 +288,14 @@ export function mountOfficer(ctx: OfficerContext): void {
         $<HTMLInputElement>("local-endpoint").value.trim(),
         $<HTMLInputElement>("local-model").value.trim() || "gemma3:4b",
       );
+    await forgetting;
     store.selectModel(model.value.trim());
     store.setApiKey(apiKey.value.trim());
     if (!store.getState().canSave) return null;
     // Kept for the page only, unless the visitor asked to remember it.
     store.setRememberKey(remember.checked);
     const saved = await store.save();
+    if (!remember.checked) dropTabCopy();
     notKept = saved.ok && !saved.persisted;
     return saved.ok ? store.settings() : null;
   }

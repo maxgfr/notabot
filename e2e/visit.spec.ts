@@ -75,13 +75,51 @@ test("a key the visitor asks to remember is there after a reload, until the box 
   await expect(page.locator("#api-key")).toHaveValue(key);
 
   await page.locator("#remember-key").uncheck();
-  await expect
-    .poll(() => page.evaluate(() => sessionStorage.getItem("notabot-site-llm-key") !== null))
-    .toBe(true);
-  await page.evaluate(() => sessionStorage.clear());
+  await expect(page.locator("#officer-status")).toContainText("not kept on this device");
+  // The page still has it, for the next question; an ordinary reload does not.
+  await expect(page.locator("#api-key")).toHaveValue(key);
   await page.reload();
   await officer(page);
+  await expect(page.locator("#api-key")).toBeEnabled();
+  await expect(page.locator("#remember-key")).not.toBeChecked();
   await expect(page.locator("#api-key")).toHaveValue("");
+  await expect(page.locator("#provider")).toHaveValue("openai");
+  await expect(page.locator("#model")).toHaveValue("some-model");
+});
+
+test("a key the visitor never asked to remember is gone after a reload", async ({ page }) => {
+  await outside(page);
+  await page.goto("/notabot/");
+  await officer(page);
+  await page.locator("#provider").selectOption("openai");
+  await page.locator("#api-key").fill(["not", "a", "real", "key"].join("-"));
+  await page.locator("#test-model").click();
+  await expect(page.locator("#officer-status")).toHaveText("Connection works.");
+  await page.reload();
+  await officer(page);
+  await expect(page.locator("#api-key")).toBeEnabled();
+  await expect(page.locator("#api-key")).toHaveValue("");
+});
+
+test("a browser that refuses to remove the remembered key is said", async ({ page }) => {
+  await outside(page);
+  await page.goto("/notabot/");
+  await officer(page);
+  await page.locator("#provider").selectOption("openai");
+  await page.locator("#api-key").fill(["not", "a", "real", "key"].join("-"));
+  await page.locator("#remember-key").check();
+  await page.locator("#test-model").click();
+  await expect(page.locator("#officer-status")).toHaveText("Connection works.");
+  await page.evaluate(() => {
+    const refuse = () => {
+      throw new DOMException("refused", "InvalidStateError");
+    };
+    IDBObjectStore.prototype.delete = refuse;
+    IDBObjectStore.prototype.clear = refuse;
+  });
+  await page.locator("#remember-key").uncheck();
+  await expect(page.locator("#officer-status")).toContainText("may still be on this device");
+  await expect(page.locator("#officer-status")).toHaveAttribute("data-kind", "bad");
 });
 
 test("a provider's key stays with that provider", async ({ page }) => {
