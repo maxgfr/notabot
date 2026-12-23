@@ -9,7 +9,7 @@ import { identify, smartSignals } from "../../src/smart/index";
 import { sharedTracker } from "../../src/widget/element";
 import { defineNotabot, type NotabotCheck, type VerdictDetail } from "../../src/widget/index";
 import { GROUPS, RULES_FR } from "./catalog";
-import { copyText, el, lang, t, wireCopyButtons } from "./common";
+import { copyText, el, lang, root, t, wireCopyButtons } from "./common";
 import type { OfficerContext } from "./officer";
 import { drawGuilloche, drawPortrait, fillPassport, stamp } from "./passport";
 import { showPrompt } from "./prompt-view";
@@ -232,6 +232,15 @@ function onSteps(widget: NotabotCheck): void {
   });
 }
 
+/**
+ * The officer's module, asked for only once the site answers: a browser remembers a module it could
+ * not fetch, and refuses it from then on without asking again, until the page is reloaded.
+ */
+async function fetchOfficer(): Promise<typeof import("./officer")> {
+  await fetch(`${root}cdn/recommended.json`, { method: "HEAD", cache: "no-store" });
+  return import("./officer");
+}
+
 async function start(): Promise<void> {
   drawGuilloche($("guilloche") as unknown as SVGSVGElement);
   drawPortrait($<HTMLCanvasElement>("portrait"));
@@ -316,7 +325,7 @@ ${buildPrompt(f)}`
     if (loading || mounted) return;
     loading = true;
     observer.disconnect();
-    import("./officer").then(
+    fetchOfficer().then(
       (m) => {
         mounted = true;
         if (failed) status.textContent = "";
