@@ -90,7 +90,7 @@
   "embed.npmTitle": "Le paquet npm",
   "embed.npmHint": "Chaque module a son point d'entrée : notabot/signals, /score, /behavior, /pow, /llm, /server, /widget.",
   "embed.workerTitle": "Avec un Worker qui signe",
-  "embed.workerHint": "Défis signés, signaux côté serveur, votre modèle avec votre clé, et un siteverify façon reCAPTCHA.",
+  "embed.workerHint": "Défis signés, signaux côté serveur, votre modèle avec votre clé, et un siteverify façon reCAPTCHA. La page envoie alors à votre Worker tout ce qui est listé plus haut, pas seulement ce que voit le modèle : dites-le à vos visiteurs.",
   "embed.copy": "Copier",
   "embed.copied": "Copié",
   "copy.refused": "Votre navigateur a refusé la copie",

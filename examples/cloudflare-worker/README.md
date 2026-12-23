@@ -28,6 +28,10 @@ curl -X POST https://notabot.<you>.workers.dev/siteverify \
 # → {"success":true,"verdict":"human","bot":0.04,"score":0.96,"challenge_ts":"…","hostname":"example.com"}
 ```
 
+The page posts to `/verify` every reading of the browser, not only the features a model sees: the
+Worker scores them again. The [README](../../README.md#privacy) lists them; say so in your own privacy
+notice.
+
 Optional: `LLM_ENDPOINT`, `LLM_MODEL` and the secret `LLM_API_KEY` (any OpenAI-compatible API,
 e.g. OpenRouter or Groq) for the AI opinion; a KV namespace bound as `NOTABOT_KV` to refuse
 replayed puzzles and tokens across isolates (best effort: KV is eventually consistent, so two

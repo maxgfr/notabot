@@ -51,7 +51,7 @@ Name: notabot. Author: maxgfr. Source video credited: V2F for overfl0w.
 1. Show, don't claim: the visitor's own browser is the demo.
 2. Every verdict explains itself.
 3. Honest about the limits of front-end detection.
-4. Privacy first: nothing leaves the page unless the visitor asks for the AI verdict.
+4. Privacy first: on the site, nothing leaves the page unless the visitor asks for the AI verdict. An embedding site that sets a verify URL sends every reading to its own server, and the README says exactly what.
 
 ## Accessibility & Inclusion
 

@@ -50,7 +50,8 @@ export interface CheckOptions {
   local?: boolean;
   /**
    * A server that scores and signs (see `notabot/server` and examples/cloudflare-worker): the
-   * page posts signals, behavior and solution, and receives `{ token, verdict, bot }`.
+   * page posts every signal, the behavior features, the solution and the probes' answers, and
+   * receives `{ token, verdict, bot }`.
    */
   verifyUrl?: string;
   signal?: AbortSignal;

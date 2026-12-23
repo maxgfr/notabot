@@ -294,8 +294,8 @@ report), never as the decision.
 
 Commercial fingerprinting services keep their most useful outputs for paid plans: a visitor id
 that holds across visits, and "smart signals" such as private mode, virtual machines or VPNs.
-notabot computes them from the readings it already has, in the page or on your server, with
-nothing sent anywhere (`notabot/smart`):
+notabot computes them from the readings it already has, in the page or on your server, and asks no
+other service (`notabot/smart`):
 
 ```ts
 import { identify, smartSignals } from "notabot/smart";
@@ -544,8 +544,32 @@ the platform gives them (Cloudflare's `request.cf`, a trusted proxy, `node:http2
 
 ## Privacy
 
-Everything runs in the page. Nothing is sent anywhere unless the site uses a Worker or the visitor
-asks for the AI opinion, and then only the feature vector shown on screen.
+The readings, the rules, the proof of work and the local regression run in the page. What leaves the
+browser depends on how the site is set up; notabot has no server of its own and receives nothing.
+Loading the script from `maxgfr.github.io` is a request to GitHub Pages, as for any file there: host
+it yourself to avoid that.
+
+| Setup                                                  | What is sent, and to whom                                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Front-only (`check()` or the widget, no address given) | Nothing. The token is a summary your form posts: verdict, score, proof of work, time.                                          |
+| `endpoint` or `llm`, when the rules did not decide     | To that model's server: the fixed prompt and the feature vector (numbers, booleans, words from fixed lists).                   |
+| The demo's AI officer, when the visitor asks           | To the provider or address they chose: the same, as shown on screen, with their key if it is a provider.                       |
+| `challenge-url`                                        | To your server: a request for the puzzle, with no reading in it.                                                               |
+| `verify-url` (your server or the Worker)               | To your server: **every reading**, the behaviour figures, the proof of work and the answers to its probes.                     |
+| `verify-url`, when the extra step is shown             | To your server: the token and the gesture (a drag's path, times and pressure, or where and when targets or keys were pressed). |
+
+"Every reading" is the whole signals object, what "Copy as JSON" gives on the demo: user agent,
+languages, time zone, screen and window sizes, fonts found, graphics card, canvas, WebGL and audio
+hashes, codecs, numbers of media devices, permissions, storage quota, and the errors met. The server
+needs them because it scores the browser again rather than believe the page. The behaviour is counts
+and statistics (moves, clicks, keys, their pace), never which keys were pressed or what was typed.
+As with any request, the server also sees the IP address and the browser's headers. If your server
+asks a model, that model gets the feature vector, four more features about the network, and figures
+describing the gesture. The signed token carries the smart signals and, when in doubt, a summary of
+the behaviour: it is signed, not encrypted.
+
+Together these readings can single out a browser, and many laws count them as personal data: a site
+that sets `verify-url` should say so in its own privacy notice.
 
 ## The demo
 
