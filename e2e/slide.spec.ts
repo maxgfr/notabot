@@ -168,12 +168,11 @@ test("signed mode: the slider can be finished from what a screen reader is told"
     await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(30 + (i % 3) * 20);
   }
-  const [from, to] = ((await widget(page).locator("#notabot-slide-zone").textContent()) ?? "")
-    .match(/\d+/g)
-    ?.map(Number) as [number, number];
+  const told = (await widget(page).locator("#notabot-slide-zone").textContent()) ?? "";
+  const [from, to] = [...told.matchAll(/\d+/g)].map(Number);
   const at = Number(await handle.getAttribute("aria-valuenow"));
-  expect(at).toBeGreaterThanOrEqual(from);
-  expect(at).toBeLessThanOrEqual(to);
+  expect(at).toBeGreaterThanOrEqual(from ?? Number.NaN);
+  expect(at).toBeLessThanOrEqual(to ?? Number.NaN);
   // The double tap of a phone's screen reader is a click, with no Enter key.
   await page.waitForTimeout(400);
   await handle.click();
