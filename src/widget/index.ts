@@ -66,13 +66,19 @@ export function guardForm(form: HTMLFormElement, widget: NotabotCheck): () => vo
   const onError = () => {
     held = null;
   };
+  // Back to idle is a `reset()`: what was held goes with it, a later check must not send it.
+  const onState = () => {
+    if (widget.state === "idle") held = null;
+  };
   form.addEventListener("submit", onSubmit);
   widget.addEventListener("notabot:verdict", onVerdict);
   widget.addEventListener("notabot:error", onError);
+  widget.addEventListener("notabot:state", onState);
   return () => {
     form.removeEventListener("submit", onSubmit);
     widget.removeEventListener("notabot:verdict", onVerdict);
     widget.removeEventListener("notabot:error", onError);
+    widget.removeEventListener("notabot:state", onState);
   };
 }
 

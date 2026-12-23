@@ -59,4 +59,13 @@ describe("guardForm", () => {
     settle("human");
     expect(sent).toEqual([]);
   });
+
+  test("a submission held before the widget was reset is not sent by a later check", () => {
+    const { sent, button, submit, settle } = setup();
+    submit(button);
+    // The page called `widget.reset()`: a dialog closed, a form abandoned.
+    settle("idle", "notabot:state");
+    settle("human");
+    expect(sent).toEqual([]);
+  });
 });
