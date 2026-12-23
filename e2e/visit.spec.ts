@@ -96,6 +96,42 @@ test("a provider's key stays with that provider", async ({ page }) => {
   await expect(page.locator("#api-key")).toHaveValue("first-provider");
 });
 
+test("a question asked right after changing provider does not carry the other one's key", async ({
+  page,
+}) => {
+  await outside(page);
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(`${r.url()} ${JSON.stringify(r.headers())}`));
+  await page.goto("/notabot/");
+  await check(page).locator("button.seal").click();
+  await expect.poll(() => state(page), { timeout: 15_000 }).toBe("bot");
+  await officer(page);
+  await page.locator("#provider").selectOption("openai");
+  await page.locator("#api-key").fill("first-provider");
+  await page.locator("#provider").selectOption("anthropic");
+  // Enter, with the focus still in the field the key was typed in.
+  await page.locator("#api-key").press("Enter");
+  await expect(page.locator("#officer-status")).toHaveText(
+    "Choose a model and fill in its key or endpoint.",
+  );
+  expect(sent.filter((r) => r.includes("first-provider"))).toEqual([]);
+});
+
+test("on a slow connection, no key can be typed before its provider is shown", async ({ page }) => {
+  await outside(page);
+  await page.goto("/notabot/");
+  await expect(page.locator(".ledger-group")).toHaveCount(7);
+  await page.route("**/*.js", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.locator("#officer").scrollIntoViewIfNeeded();
+  await expect(page.locator("#api-key")).toBeDisabled();
+  await expect(page.locator("#provider")).toContainText("Loading providers…");
+  await expect(page.locator("#api-key")).toBeEnabled({ timeout: 15_000 });
+  await expect(page.locator("#provider")).toHaveValue("openai");
+});
+
 test("reaching the officer contacts no other host", async ({ page }) => {
   const hosts = await outside(page);
   await page.goto("/notabot/");

@@ -161,16 +161,26 @@ export function mountOfficer(ctx: OfficerContext): void {
 
   store.subscribe(render);
   store.open();
-  void store.load();
+  // Disabled until here: a key typed before its provider is shown could go to another one.
+  store
+    .load()
+    .catch(() => {})
+    .finally(() => {
+      for (const field of [provider, model, apiKey, remember]) field.disabled = false;
+    });
 
   // A key is for one provider: it must not follow the visitor to the next one.
   const keys = new Map<string, string>();
   provider.addEventListener("change", () => {
-    keys.set(store.getState().draft.providerId, store.getState().apiKey);
+    keys.set(store.getState().draft.providerId, apiKey.value.trim());
     store.selectProvider(provider.value);
     store.setApiKey(keys.get(provider.value) ?? "");
     const pick = recommended.find((r) => r.provider === provider.value);
     if (pick) store.selectModel(pick.model);
+    // Written here as well: drawing the form leaves the field that has the focus as it was, and
+    // the next question would send what it shows.
+    apiKey.value = store.getState().apiKey;
+    model.value = store.getState().draft.model;
   });
   model.addEventListener("change", () => store.selectModel(model.value.trim()));
   apiKey.addEventListener("input", () => store.setApiKey(apiKey.value.trim()));

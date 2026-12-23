@@ -141,14 +141,14 @@
             </fieldset>
             <div class="mode-panel" data-mode="key">
               <label for="provider">{{officer.provider}}</label>
-              <select id="provider"></select>
+              <select id="provider" disabled><option>{{officer.loadingProviders}}</option></select>
               <label for="model">{{officer.model}}</label>
-              <input id="model" list="model-list" autocomplete="off" spellcheck="false" />
+              <input id="model" list="model-list" autocomplete="off" spellcheck="false" disabled />
               <datalist id="model-list"></datalist>
               <p class="hint" id="recommended-hint"></p>
               <label for="api-key">{{officer.key}}</label>
-              <input id="api-key" type="password" autocomplete="off" spellcheck="false" />
-              <label class="check"><input type="checkbox" id="remember-key" /> {{officer.remember}}</label>
+              <input id="api-key" type="password" autocomplete="off" spellcheck="false" disabled />
+              <label class="check"><input type="checkbox" id="remember-key" disabled /> {{officer.remember}}</label>
               <p class="hint">{{officer.keyHint}}</p>
             </div>
             <div class="mode-panel" data-mode="proxy" hidden>
