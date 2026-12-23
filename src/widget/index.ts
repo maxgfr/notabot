@@ -36,21 +36,44 @@ export function mountNotabot(options: MountOptions = {}): NotabotCheck {
 
 /**
  * Holds back a form's submission until the widget says human: a submit before that runs the
- * check (or shows the slider) instead. A submit that goes through spends the token, so the
- * widget checks again right after, for the next one. The server must still check the token.
+ * check (or shows the slider) instead, and the form goes on by itself once the check passes. A
+ * submit that goes through spends the token, so the widget checks again right after, for the
+ * next one. The server must still check the token.
  */
 export function guardForm(form: HTMLFormElement, widget: NotabotCheck): () => void {
+  /** The submission held back, with the button that asked for it. */
+  let held: { submitter: HTMLElement | null } | null = null;
   const onSubmit = (e: SubmitEvent) => {
     if (widget.state === "human") {
+      held = null;
       // After every submit listener has read the form: a fetch() handler posts this token.
       setTimeout(() => widget.refresh(), 0);
       return;
     }
     e.preventDefault();
+    held = { submitter: e.submitter };
     if (widget.state === "idle" || widget.state === "error") void widget.run();
   };
+  const onVerdict = () => {
+    const submitter = held?.submitter;
+    const go = held !== null && widget.state === "human";
+    held = null;
+    if (!go) return;
+    // The button may have left the form while the check ran.
+    const inForm = submitter && (submitter as HTMLButtonElement).form === form;
+    form.requestSubmit(inForm ? submitter : null);
+  };
+  const onError = () => {
+    held = null;
+  };
   form.addEventListener("submit", onSubmit);
-  return () => form.removeEventListener("submit", onSubmit);
+  widget.addEventListener("notabot:verdict", onVerdict);
+  widget.addEventListener("notabot:error", onError);
+  return () => {
+    form.removeEventListener("submit", onSubmit);
+    widget.removeEventListener("notabot:verdict", onVerdict);
+    widget.removeEventListener("notabot:error", onError);
+  };
 }
 
 export { NotabotCheck, type State, type VerdictDetail } from "./element";

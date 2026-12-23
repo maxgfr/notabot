@@ -133,7 +133,7 @@ middleware both flag it when a script fills it.
 Every attribute works as `data-*` on the script tag too (`data-challenges="targets"`,
 `data-slide-url`, `data-local="true"`, `data-no-honeypot="true"`…). On the script tag,
 `data-form="#id"` adds a widget to that form and holds its submission until
-the check passes (`data-guard="false"` to opt out). Events: `notabot:state`, `notabot:step`,
+the check passes, then sends it (`data-guard="false"` to opt out). Events: `notabot:state`, `notabot:step`,
 `notabot:verdict` (`{ verdict, bot, token, signed, challenged, result }`), `notabot:error`
 (`{ error, code }`: `expired`, `replayed`, `refused`, `rate-limited`, `malformed` or `network`).
 With `verify-url`, the page asks no model of its own: the server does.
