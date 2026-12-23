@@ -16,7 +16,7 @@ On the page:
 <notabot-check
   challenge-url="https://notabot.<you>.workers.dev/challenge"
   verify-url="https://notabot.<you>.workers.dev/verify"></notabot-check>
-<script type="module" src="https://maxgfr.github.io/notabot/cdn/notabot.js"></script>
+<script type="module" src="https://notabot.maxgfr.fr/cdn/notabot.js"></script>
 ```
 
 On your backend, before trusting the form:

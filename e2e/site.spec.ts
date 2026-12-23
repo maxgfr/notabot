@@ -20,7 +20,7 @@ test("an out-of-the-box headless Chromium is refused, for the reasons it gives a
   page,
 }) => {
   const problems = watch(page);
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator("#pp-engine")).not.toHaveText("…");
   await expect(page.locator(".ledger-group")).toHaveCount(7);
   await seal(page).click();
@@ -36,7 +36,7 @@ test("an out-of-the-box headless Chromium is refused, for the reasons it gives a
 test("the AI officer gets numbers and fixed words only, and answers through the proxy", async ({
   page,
 }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   await seal(page).click();
   await expect.poll(() => state(page), { timeout: 20_000 }).toBe("bot");
   await page.locator('input[name="mode"][value="proxy"]').check();
@@ -64,7 +64,7 @@ test("the AI officer gets numbers and fixed words only, and answers through the 
 
 test("the French page is complete", async ({ page }) => {
   const problems = watch(page);
-  await page.goto("/notabot/fr/");
+  await page.goto("/fr/");
   await expect(page.locator("h1")).toHaveText("Votre navigateur va passer une frontière.");
   await expect(page.locator(".ledger-group h3").first()).toHaveText("Ce qu'il déclare");
   await expect(page.locator("a.lang")).toHaveAttribute("hreflang", "en");
@@ -74,7 +74,7 @@ test("the French page is complete", async ({ page }) => {
 test("screenshots for review", async ({ page }) => {
   mkdirSync(".impeccable/review", { recursive: true });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/notabot/");
+  await page.goto("/");
   await seal(page).click();
   await expect.poll(() => state(page), { timeout: 20_000 }).not.toBe("checking");
   await page.waitForTimeout(800);

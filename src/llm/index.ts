@@ -143,7 +143,7 @@ export function proxySettings(endpoint: string, model = "default"): LlmSettings 
 }
 
 /** Where the catalog falls back to when models.dev or OpenRouter cannot be reached. */
-export const DEFAULT_CATALOG_URL = "https://maxgfr.github.io/notabot/cdn/models.json";
+export const DEFAULT_CATALOG_URL = "https://notabot.maxgfr.fr/cdn/models.json";
 
 /**
  * The settings form of a visitor who brings their own key (or a local Ollama). Every name it

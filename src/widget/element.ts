@@ -353,7 +353,7 @@ export class NotabotCheck extends Base {
     const details = el("div", { class: "detail-slot" });
     const by = el("a", {
       class: "by",
-      href: "https://maxgfr.github.io/notabot/",
+      href: "https://notabot.maxgfr.fr/",
       target: "_blank",
       rel: "noopener",
     });

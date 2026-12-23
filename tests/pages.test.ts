@@ -6,10 +6,10 @@ test("each page names its own address and its translations in full", async () =>
   for (const lang of LANGS) {
     const dict = await Bun.file(new URL(`../site/i18n/${lang}.json`, import.meta.url)).json();
     const html = await render(template, lang, dict, lang === "en" ? 0 : 1);
-    const own = `https://maxgfr.github.io/notabot/${lang === "en" ? "" : `${lang}/`}`;
+    const own = `https://notabot.maxgfr.fr/${lang === "en" ? "" : `${lang}/`}`;
     expect(html).toContain(`<link rel="canonical" href="${own}" />`);
-    expect(html).toContain('hreflang="en" href="https://maxgfr.github.io/notabot/"');
-    expect(html).toContain('hreflang="fr" href="https://maxgfr.github.io/notabot/fr/"');
+    expect(html).toContain('hreflang="en" href="https://notabot.maxgfr.fr/"');
+    expect(html).toContain('hreflang="fr" href="https://notabot.maxgfr.fr/fr/"');
   }
 });
 

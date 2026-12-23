@@ -43,6 +43,9 @@ export function attributesFromDataset(data: DOMStringMap, base: string): Record<
   return out;
 }
 
+/** Where the script was first published: it redirects here, so its tag does not name `self`. */
+const FIRST_ADDRESS = "https://maxgfr.github.io/notabot/cdn/notabot.js";
+
 /**
  * The one-line embed: `<script type="module" src=".../notabot.js" data-form="#signup"></script>`
  * registers `<notabot-check>`, gives every widget the script's attributes, and with `data-form`
@@ -51,7 +54,7 @@ export function attributesFromDataset(data: DOMStringMap, base: string): Record<
 function start(): void {
   const self = import.meta.url;
   const tag = [...document.querySelectorAll<HTMLScriptElement>("script[src]")].find(
-    (s) => s.src === self && !s.dataset.notabotReady,
+    (s) => (s.src === self || s.src === FIRST_ADDRESS) && !s.dataset.notabotReady,
   );
   if (tag) tag.dataset.notabotReady = "true";
   const data = tag?.dataset ?? {};

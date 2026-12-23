@@ -10,7 +10,7 @@ const state = (page: Page) =>
 
 /** Runs the demo's check on these readings, whatever this runner's browser is. */
 async function checkWith(page: Page, signals: ReturnType<typeof realChrome>): Promise<void> {
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator(".ledger-group")).toHaveCount(7);
   await check(page).evaluate((el, given) => {
     (el as unknown as { signals: unknown }).signals = given;
@@ -67,7 +67,7 @@ test.describe("the origin's private file system", () => {
             ? Promise.reject(new DOMException("Security error", "SecurityError"))
             : new Promise(() => {});
       }, answer === "refused");
-      await page.goto("/notabot/");
+      await page.goto("/");
       await expect(page.locator(".ledger-group")).toHaveCount(7);
       const privacy = await check(page).evaluate(
         (el) => (el as unknown as { signals: { privacy: unknown } }).signals.privacy,
@@ -118,7 +118,7 @@ test("asking the officer twice gives the same score as asking once", async ({ pa
 });
 
 test("the officer is sent the prompt the page shows, even without a check", async ({ page }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator(".ledger-group")).toHaveCount(7);
   await officerSays(page, "human", 0.5);
   // What a visitor does in the form is behaviour too: moves, clicks and keys.
@@ -140,7 +140,7 @@ test("two tabs: changing the model in one keeps the address changed in the other
   context,
 }) => {
   const open = async (tab: Page) => {
-    await tab.goto("/notabot/");
+    await tab.goto("/");
     await tab.locator("#officer").scrollIntoViewIfNeeded();
     await expect(tab.locator("#provider")).toBeEnabled();
   };
@@ -165,7 +165,7 @@ test("offline when reaching the officer: said, and it loads once the connection 
   page,
   context,
 }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator(".ledger-group")).toHaveCount(7);
   await context.setOffline(true);
   await page.locator("#officer").scrollIntoViewIfNeeded();
@@ -181,7 +181,7 @@ test("offline when reaching the officer: said, and it loads once the connection 
 
 test("a provider list that did not load is said, and asked for again", async ({ page }) => {
   await page.route("**/models.json", (route) => route.abort());
-  await page.goto("/notabot/");
+  await page.goto("/");
   await page.locator("#officer").scrollIntoViewIfNeeded();
   const status = page.locator("#officer-status");
   await expect(status).toContainText("The list of providers could not load");
@@ -195,7 +195,7 @@ test("a provider list that did not load is said, and asked for again", async ({ 
 test("a connection test without an answer is explained in the page's language", async ({
   page,
 }) => {
-  await page.goto("/notabot/fr/");
+  await page.goto("/fr/");
   await page.locator("#officer").scrollIntoViewIfNeeded();
   await expect(page.locator("#provider")).toBeEnabled();
   await page.locator('input[name="mode"][value="proxy"]').check();

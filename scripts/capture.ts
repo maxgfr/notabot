@@ -184,9 +184,9 @@ const STEALTH = () => {
 };
 
 async function capture(page: Page, act: boolean) {
-  await page.goto(`http://localhost:${PORT}/notabot/`);
+  await page.goto(`http://localhost:${PORT}/`);
   await page.evaluate(async () => {
-    const m = await import("/notabot/cdn/notabot.mjs" as string);
+    const m = await import("/cdn/notabot.mjs" as string);
     (window as unknown as { __nb: unknown }).__nb = { m, t: m.trackBehavior(document) };
   });
   if (act) {

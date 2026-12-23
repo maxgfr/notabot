@@ -9,7 +9,7 @@ export default defineConfig({
   webServer: {
     command: "bun scripts/serve.ts",
     env: { PORT: "4318" },
-    url: "http://localhost:4318/notabot/",
+    url: "http://localhost:4318/",
     reuseExistingServer: !process.env.CI,
   },
 });

@@ -8,7 +8,7 @@ const state = (page: Page) =>
 test("simulate a bot: presets change a copy of the signals, scored side by side", async ({
   page,
 }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   const result = page.locator("#simulate-result");
   await expect(result).toContainText("%");
   const preset = page.getByRole("button", { name: "navigator.webdriver = true" });
@@ -20,7 +20,7 @@ test("simulate a bot: presets change a copy of the signals, scored side by side"
 test("what the server would add: every server rule, the server-only ones marked", async ({
   page,
 }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   const rules = page.locator("#server-rules li");
   await expect(rules.first()).toBeVisible();
   expect(await rules.count()).toBeGreaterThanOrEqual(20);
@@ -34,7 +34,7 @@ test("the AI stack loads when the visitor reaches the officer, not before", asyn
   page.on("request", (r) => {
     if (/models\.json|models\.dev|openrouter\.ai/.test(r.url())) catalog.push(r.url());
   });
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator("#pp-engine")).not.toHaveText("…");
   await page.waitForTimeout(500);
   expect(catalog).toEqual([]);
@@ -45,7 +45,7 @@ test("the AI stack loads when the visitor reaches the officer, not before", asyn
 test("the full report downloads as JSON: verdict, flags, features, prompt, signals", async ({
   page,
 }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   await check(page).locator("button.seal").click();
   await expect.poll(() => state(page), { timeout: 20_000 }).toBe("bot");
   const [download] = await Promise.all([
@@ -61,7 +61,7 @@ test("the full report downloads as JSON: verdict, flags, features, prompt, signa
 });
 
 test("the widget is a checkbox to assistive technology, updated in place", async ({ page }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   const seal = check(page).locator("button.seal");
   await expect(seal).toHaveAttribute("role", "checkbox");
   await expect(seal).toHaveAttribute("aria-checked", "false");
@@ -108,7 +108,7 @@ test("messages can be overridden by attribute, and other languages are built in"
 test("smart signals, in-house: a visitor id and the browser's signals, on arrival", async ({
   page,
 }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   const smart = page.locator("#smart-signals");
   await expect(smart.locator("dd").first()).toHaveText(/^[0-9a-f]{20} · confidence \d+ %$/);
   // Headless Chromium draws with SwiftShader: a virtual machine's or a server's graphics.

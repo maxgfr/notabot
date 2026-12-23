@@ -62,7 +62,7 @@ test("one script tag guards a form: a stealth-patched headless browser gets no t
 });
 
 async function openSlider(page: Page) {
-  await page.goto("/notabot/");
+  await page.goto("/");
   await widget(page).locator("button.seal").click();
   await expect.poll(() => state(page), { timeout: 20_000 }).not.toBe("checking");
   await widget(page).evaluate((el) => {

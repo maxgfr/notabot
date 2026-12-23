@@ -51,7 +51,7 @@
   "officer.keyHint": "Sent to that provider alone. Forgotten when you leave or reload this page, unless you tick the box: then kept on this device, encrypted in IndexedDB.",
   "officer.endpoint": "OpenAI-compatible endpoint",
   "officer.proxyHint": "Your Worker or proxy holds the key; this page never does.",
-  "officer.localHint": "Run OLLAMA_ORIGINS=https://maxgfr.github.io ollama serve so this page, and only this one, may call it.",
+  "officer.localHint": "Run OLLAMA_ORIGINS=https://notabot.maxgfr.fr ollama serve so this page, and only this one, may call it.",
   "officer.test": "Test the connection",
   "officer.ask": "Ask for a verdict",
   "officer.needCheck": "Run the check at the top first: the officer needs the papers.",

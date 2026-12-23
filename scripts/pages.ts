@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 export const LANGS = ["en", "fr"] as const;
 export const DEFAULT_LANG = "en";
 /** Where the site is published: search engines want full addresses for a page's other languages. */
-const SITE = "https://maxgfr.github.io/notabot/";
+const SITE = "https://notabot.maxgfr.fr/";
 const PAGES = ["index"];
 const OUT = "site/_gen";
 

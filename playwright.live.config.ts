@@ -6,7 +6,7 @@ export default defineConfig({
   timeout: 60_000,
   retries: 2,
   use: {
-    baseURL: process.env.LIVE_URL ?? "https://maxgfr.github.io",
+    baseURL: process.env.LIVE_URL ?? "https://notabot.maxgfr.fr",
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

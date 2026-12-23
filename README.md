@@ -1,6 +1,6 @@
 # notabot
 
-[Live demo](https://maxgfr.github.io/notabot/) · [En français](https://maxgfr.github.io/notabot/fr/) · [npm](https://www.npmjs.com/package/notabot) · [Worker example](examples/cloudflare-worker) · [Every method, rule by rule](doc/methods.md)
+[Live demo](https://notabot.maxgfr.fr/) · [En français](https://notabot.maxgfr.fr/fr/) · [npm](https://www.npmjs.com/package/notabot) · [Worker example](examples/cloudflare-worker) · [Every method, rule by rule](doc/methods.md)
 
 Open-source bot detection, front-end only. One script tag reads everything a browser tells a
 page, cross-checks it for lies, runs an invisible proof-of-work, and can ask a small LLM of your
@@ -9,7 +9,7 @@ No puzzle unless it has doubts, no vendor in the middle, MIT.
 
 ```html
 <form id="signup">…</form>
-<script type="module" src="https://maxgfr.github.io/notabot/cdn/notabot.js" data-form="#signup"></script>
+<script type="module" src="https://notabot.maxgfr.fr/cdn/notabot.js" data-form="#signup"></script>
 ```
 
 The demo shows it running on your own browser: every signal, what it reveals, which rules
@@ -174,7 +174,7 @@ Every layer is its own entry point:
 
 The demo lets visitors bring their own key (kept for the page only, or encrypted on their device
 by llm-connect if they tick "remember"), point at a proxy or Worker, or use a local Ollama
-(`OLLAMA_ORIGINS=https://maxgfr.github.io ollama serve`). Suggested small models come from
+(`OLLAMA_ORIGINS=https://notabot.maxgfr.fr ollama serve`). Suggested small models come from
 [llm-models](https://www.npmjs.com/package/llm-models) at build time (`bun run recommended` →
 `assets/recommended.json`): no reasoning model, structured output (or tool calls) supported, at
 most $1 per million input tokens; a provider with nothing that fits keeps its committed pick. On
@@ -546,7 +546,7 @@ the platform gives them (Cloudflare's `request.cf`, a trusted proxy, `node:http2
 
 The readings, the rules, the proof of work and the local regression run in the page. What leaves the
 browser depends on how the site is set up; notabot has no server of its own and receives nothing.
-Loading the script from `maxgfr.github.io` is a request to GitHub Pages, as for any file there: host
+Loading the script from `notabot.maxgfr.fr` is a request to GitHub Pages, as for any file there: host
 it yourself to avoid that.
 
 | Setup                                                  | What is sent, and to whom                                                                                                      |
@@ -600,7 +600,7 @@ every pull request; the production checks run it on the version on npm
 
 ```sh
 bun install
-bun run dev          # build, then serve on http://localhost:4318/notabot/ (mock LLM and Worker included)
+bun run dev          # build, then serve on http://localhost:4318/ (mock LLM and Worker included)
 bun run test         # unit tests
 bun run test:e2e     # Playwright on Chromium
 bun run test:package # pack, install and import as a consumer would

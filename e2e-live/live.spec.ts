@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("the site and the script tag work from GitHub Pages", async ({ page, request }) => {
   const problems: string[] = [];
   page.on("pageerror", (e) => problems.push(e.message));
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator("#pp-engine")).not.toHaveText("…");
   await page.locator("notabot-check button.seal").click();
   await expect
@@ -16,10 +16,10 @@ test("the site and the script tag work from GitHub Pages", async ({ page, reques
     )
     .toBe("bot");
   for (const path of [
-    "/notabot/cdn/notabot.js",
-    "/notabot/cdn/models.json",
-    "/notabot/cdn/recommended.json",
-    "/notabot/fr/",
+    "/cdn/notabot.js",
+    "/cdn/models.json",
+    "/cdn/recommended.json",
+    "/fr/",
   ]) {
     expect((await request.get(path)).ok(), path).toBe(true);
   }

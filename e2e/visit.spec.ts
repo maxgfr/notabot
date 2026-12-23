@@ -32,7 +32,7 @@ async function officer(page: Page): Promise<void> {
 
 test("a copy button pressed twice says Copy again afterwards", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator(".ledger-group")).toHaveCount(7);
   const button = page.locator('[data-copy="snippet-script"]');
   await button.click();
@@ -43,7 +43,7 @@ test("a copy button pressed twice says Copy again afterwards", async ({ page, co
 });
 
 test("a copy the browser refuses is said", async ({ page }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator(".ledger-group")).toHaveCount(7);
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error("refused"));
@@ -56,7 +56,7 @@ test("a key the visitor asks to remember is there after a reload, until the box 
   page,
 }) => {
   await outside(page);
-  await page.goto("/notabot/");
+  await page.goto("/");
   await officer(page);
   const key = ["not", "a", "real", "key"].join("-");
   await page.locator("#provider").selectOption("openai");
@@ -89,7 +89,7 @@ test("a key the visitor asks to remember is there after a reload, until the box 
 
 test("a key the visitor never asked to remember is gone after a reload", async ({ page }) => {
   await outside(page);
-  await page.goto("/notabot/");
+  await page.goto("/");
   await officer(page);
   await page.locator("#provider").selectOption("openai");
   await page.locator("#api-key").fill(["not", "a", "real", "key"].join("-"));
@@ -103,7 +103,7 @@ test("a key the visitor never asked to remember is gone after a reload", async (
 
 test("a browser that refuses to remove the remembered key is said", async ({ page }) => {
   await outside(page);
-  await page.goto("/notabot/");
+  await page.goto("/");
   await officer(page);
   await page.locator("#provider").selectOption("openai");
   await page.locator("#api-key").fill(["not", "a", "real", "key"].join("-"));
@@ -124,7 +124,7 @@ test("a browser that refuses to remove the remembered key is said", async ({ pag
 
 test("a provider's key stays with that provider", async ({ page }) => {
   await outside(page);
-  await page.goto("/notabot/");
+  await page.goto("/");
   await officer(page);
   await page.locator("#provider").selectOption("openai");
   await page.locator("#api-key").fill("first-provider");
@@ -140,7 +140,7 @@ test("a question asked right after changing provider does not carry the other on
   await outside(page);
   const sent: string[] = [];
   page.on("request", (r) => sent.push(`${r.url()} ${JSON.stringify(r.headers())}`));
-  await page.goto("/notabot/");
+  await page.goto("/");
   await check(page).locator("button.seal").click();
   await expect.poll(() => state(page), { timeout: 15_000 }).toBe("bot");
   await officer(page);
@@ -157,7 +157,7 @@ test("a question asked right after changing provider does not carry the other on
 
 test("on a slow connection, no key can be typed before its provider is shown", async ({ page }) => {
   await outside(page);
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator(".ledger-group")).toHaveCount(7);
   await page.route("**/*.js", async (route) => {
     await new Promise((done) => setTimeout(done, 1500));
@@ -172,7 +172,7 @@ test("on a slow connection, no key can be typed before its provider is shown", a
 
 test("reaching the officer contacts no other host", async ({ page }) => {
   const hosts = await outside(page);
-  await page.goto("/notabot/");
+  await page.goto("/");
   await officer(page);
   await page.waitForTimeout(500);
   expect(hosts).toEqual([]);
@@ -181,13 +181,13 @@ test("reaching the officer contacts no other host", async ({ page }) => {
 test("the way in and the endpoint are kept for the next visit, in the other language too", async ({
   page,
 }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   await officer(page);
   await page.locator('input[name="mode"][value="proxy"]').check();
   await page.locator("#endpoint").fill("https://proxy.example/v1");
   await page.locator("#proxy-model").fill("small-one");
   await page.locator("#proxy-model").blur();
-  await page.goto("/notabot/fr/");
+  await page.goto("/fr/");
   await officer(page);
   await expect(page.locator('input[name="mode"][value="proxy"]')).toBeChecked();
   await expect(page.locator("#endpoint")).toHaveValue("https://proxy.example/v1");
@@ -200,7 +200,7 @@ test("the way in and the endpoint are kept for the next visit, in the other lang
 });
 
 test("a tap on the slider's handle is not a failed try", async ({ page }) => {
-  await page.goto("/notabot/");
+  await page.goto("/");
   // The words start the check as the box does.
   await check(page).locator(".label").click();
   await expect.poll(() => state(page), { timeout: 15_000 }).toBe("bot");
@@ -217,7 +217,7 @@ test("a tap on the slider's handle is not a failed try", async ({ page }) => {
 test.describe("on a clock far from Greenwich", () => {
   test.use({ timezoneId: "Pacific/Kiritimati" });
   test("the passport is issued on the visitor's day and hour", async ({ page }) => {
-    await page.goto("/notabot/");
+    await page.goto("/");
     await expect(page.locator("#pp-issued")).not.toHaveText("…");
     const hour = await page.evaluate(() => {
       const d = new Date();
@@ -236,14 +236,14 @@ test("a browser that cannot be read is told so, not left waiting", async ({ page
       },
     });
   });
-  await page.goto("/notabot/");
+  await page.goto("/");
   await expect(page.locator("#ledger")).toContainText("The check failed", { timeout: 8000 });
 });
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
   test("fields do not make the page zoom, and the links fit a thumb", async ({ page }) => {
-    await page.goto("/notabot/");
+    await page.goto("/");
     await expect(page.locator(".ledger-group")).toHaveCount(7);
     const sizes = await page
       .locator("#officer-form input:not([type=radio]):not([type=checkbox]), #provider")
