@@ -68,19 +68,20 @@ export async function collect(options: CollectOptions = {}): Promise<NotabotSign
 
 /**
  * Whether the page may open its origin-private file system: Firefox and Safari refuse it in a
- * private window. Read-only: the directory handle is asked for, nothing is written.
+ * private window. Read-only: the directory handle is asked for, nothing is written. Null when the
+ * browser gave no answer in time: neither opened nor refused.
  */
-async function collectPrivacy(): Promise<NonNullable<NotabotSignals["privacy"]>> {
+async function collectPrivacy(): Promise<NonNullable<NotabotSignals["privacy"]> | null> {
   const storage = navigator.storage as
     | (StorageManager & { getDirectory?: () => Promise<unknown> })
     | undefined;
   if (!storage?.getDirectory) return { opfs: "missing" };
-  try {
-    await withTimeout(storage.getDirectory(), 500, null);
-    return { opfs: "ok" };
-  } catch {
-    return { opfs: "error" };
-  }
+  // withTimeout turns a rejection into its fallback: a refusal has to become an answer first.
+  const asked = (async () => storage.getDirectory?.())().then(
+    () => ({ opfs: "ok" as const }),
+    () => ({ opfs: "error" as const }),
+  );
+  return withTimeout<{ opfs: "ok" | "error" } | null>(asked, 500, null);
 }
 
 export { automationGlobals, collectAutomation } from "./automation";
