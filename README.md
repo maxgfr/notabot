@@ -608,7 +608,7 @@ bun run typecheck && bun run lint
 ```
 
 Releases are semantic-release on `main` (conventional commits), published to npm with
-provenance through trusted publishing; the site deploys to GitHub Pages on every push.
+provenance through trusted publishing; the site deploys to GitHub Pages once CI has passed.
 
 ## Credits
 
