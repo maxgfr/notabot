@@ -177,7 +177,8 @@ test.describe("on a phone", () => {
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
     for (const link of await page.locator(".rail nav a").all())
       expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(40);
-    const wider = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(wider).toBeLessThanOrEqual(0);
+    // Not against innerWidth: on a phone it grows with a page that overflows.
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(360);
   });
 });
