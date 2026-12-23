@@ -308,17 +308,31 @@ ${buildPrompt(f)}`
   };
   // The AI stack and the provider catalog load when the visitor nears the officer, not before.
   const section = $("officer");
+  const status = $("officer-status");
   let loading = false;
   let mounted = false;
+  let failed = false;
   const load = () => {
-    if (loading) return;
+    if (loading || mounted) return;
     loading = true;
     observer.disconnect();
-    void import("./officer").then((m) => {
-      m.mountOfficer(officer);
-      mounted = true;
-    });
+    import("./officer").then(
+      (m) => {
+        mounted = true;
+        if (failed) status.textContent = "";
+        m.mountOfficer(officer);
+      },
+      () => {
+        loading = false;
+        failed = true;
+        status.textContent = t("officer.loadFailed");
+        status.dataset.kind = "bad";
+      },
+    );
   };
+  window.addEventListener("online", () => {
+    if (failed) load();
+  });
   const observer = new IntersectionObserver(
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) load();
@@ -326,7 +340,8 @@ ${buildPrompt(f)}`
     { rootMargin: "400px" },
   );
   observer.observe(section);
-  section.addEventListener("focusin", load, { once: true });
+  section.addEventListener("focusin", load);
+  $("test-model").addEventListener("click", load);
   const form = $("officer-form");
   form.addEventListener("change", (e) => {
     if (!mounted) early.add(e.target as HTMLInputElement);

@@ -64,6 +64,8 @@
   "officer.notKept": "Le stockage de ce site est plein ou bloqué : ces réglages du modèle seront perdus au rechargement.",
   "officer.verdict": "{model} : {verdict}, sûr à {c} %, en {ms} ms. Combiné aux règles : probabilité de robot {p} %.",
   "officer.unreadable": "Le modèle a répondu, mais pas au format demandé. Sa réponse brute est à droite.",
+  "officer.loadFailed": "Cette section n'a pas pu se charger : vous êtes peut-être hors ligne. Elle réessaie au retour de la connexion, ou quand vous appuyez sur un bouton. Si elle échoue encore, rechargez la page.",
+  "officer.listFailed": "La liste des fournisseurs n'a pas pu se charger : vous êtes peut-être hors ligne. Elle réessaie au retour de la connexion, ou quand vous revenez sur le champ du fournisseur.",
   "officer.recommended": "Petits modèles adaptés : {list}",
   "officer.promptTitle": "Ce que reçoit le modèle",
   "officer.promptHint": "Les instructions et les mesures exactes, avant tout envoi.",

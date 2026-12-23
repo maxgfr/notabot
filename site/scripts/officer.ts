@@ -172,7 +172,19 @@ export function mountOfficer(ctx: OfficerContext): void {
     })
     .catch(() => {});
 
+  /** The provider list did not load: said once, and asked for again when it may work. */
+  let listFailed = false;
+  const watchList = (list: LlmSettingsState["catalogStatus"]) => {
+    const text = t("officer.listFailed");
+    if (list === "error" && !listFailed) say(text, "bad");
+    if (list === "ready" && status.textContent === text) say("");
+    if (list === "error" || list === "ready") listFailed = list === "error";
+  };
+  window.addEventListener("online", () => store.retryCatalog());
+  provider.addEventListener("focus", () => store.retryCatalog());
+
   function render(state: LlmSettingsState) {
+    watchList(state.catalogStatus);
     const all = [...state.providers.recommended, ...state.providers.others];
     const current = state.draft.providerId;
     if (current && !all.some((p) => p.id === current))

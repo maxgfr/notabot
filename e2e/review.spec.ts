@@ -160,3 +160,34 @@ test("two tabs: changing the model in one keeps the address changed in the other
   await expect(page.locator("#endpoint")).toHaveValue("https://new.example/v1");
   await expect(page.locator("#proxy-model")).toHaveValue("small-one");
 });
+
+test("offline when reaching the officer: said, and it loads once the connection is back", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/notabot/");
+  await expect(page.locator(".ledger-group")).toHaveCount(7);
+  await context.setOffline(true);
+  await page.locator("#officer").scrollIntoViewIfNeeded();
+  await expect(page.locator("#officer-status")).toContainText("This section could not load");
+  // Pressing a button offline tries again and says so again; it does not reload the page.
+  await page.locator("#ask-model").click();
+  await expect(page.locator("#officer-status")).toContainText("This section could not load");
+  await context.setOffline(false);
+  await expect(page.locator("#provider")).toBeEnabled({ timeout: 15_000 });
+  await expect.poll(() => page.locator("#provider option").count()).toBeGreaterThan(1);
+  await expect(page.locator("#officer-status")).toHaveText("");
+});
+
+test("a provider list that did not load is said, and asked for again", async ({ page }) => {
+  await page.route("**/models.json", (route) => route.abort());
+  await page.goto("/notabot/");
+  await page.locator("#officer").scrollIntoViewIfNeeded();
+  const status = page.locator("#officer-status");
+  await expect(status).toContainText("The list of providers could not load");
+  await expect(page.locator("#provider")).toBeEnabled();
+  await page.unroute("**/models.json");
+  await page.locator("#provider").focus();
+  await expect.poll(() => page.locator("#provider option").count()).toBeGreaterThan(1);
+  await expect(status).toHaveText("");
+});
