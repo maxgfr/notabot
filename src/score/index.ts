@@ -1,6 +1,7 @@
 import type { BehaviorFeatures } from "../behavior/index";
 import type { NotabotSignals } from "../signals/types";
 import { osOf } from "../signals/util";
+import { SYSTEM_FONTS } from "./fonts";
 
 export type Category = "automation" | "tampering" | "consistency" | "hardware" | "behavior";
 
@@ -94,16 +95,6 @@ function systemsDisagree(systems: Record<string, string>): boolean {
   const norm = (os: string) => (os === "ios" ? "mac" : os === "android" ? "linux" : os);
   return new Set(Object.values(systems).map(norm)).size > 1;
 }
-
-/**
- * Fonts that come with one system and no other, among those `collectFonts` looks for. Office
- * installs Calibri and Consolas on Macs, so a system's own fonts count, never the others alone.
- */
-const SYSTEM_FONTS: Record<"windows" | "mac" | "linux", readonly string[]> = {
-  windows: ["Segoe UI", "Calibri", "Consolas", "Cambria", "Candara"],
-  mac: ["Helvetica Neue", "Menlo", "Geneva", "Lucida Grande", "Optima", "Gill Sans", "Futura"],
-  linux: ["DejaVu Sans", "Liberation Sans", "Ubuntu"],
-};
 
 /**
  * The system whose own fonts are installed when the claimed system's are all missing, or null.

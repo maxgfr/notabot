@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { redact } from "../scripts/redact";
 import type { BehaviorFeatures } from "../src/behavior/index";
 import { blend, claimedSystems, RULES, rulesDecided, score, verdictOf } from "../src/score/index";
 import { headlessChromium, realChrome, stealth } from "./fixtures";
@@ -194,6 +195,17 @@ describe("values a fingerprint generator gets wrong", () => {
     expect(result.verdict).toBe("unsure");
     s.errors = { audio: "timeout", webgpu: "The operation is insecure." };
     expect(ids(score({ signals: s }))).toEqual([]);
+  });
+
+  test("a redacted capture scores as the original", () => {
+    const s = realChrome();
+    s.env.userAgent = WINDOWS_UA;
+    s.hardware.fonts = ["Arial", "Helvetica Neue", "Menlo", "A Private Font"];
+    const before = score({ signals: s });
+    expect(ids(before)).toContain("fonts-os-mismatch");
+    const redacted = redact(structuredClone(s));
+    expect(redacted.hardware.fonts).toEqual(["font-1", "Helvetica Neue", "Menlo", "font-4"]);
+    expect(score({ signals: redacted })).toEqual(before);
   });
 
   test("fonts of another system than the user agent's", () => {
