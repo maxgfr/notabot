@@ -412,7 +412,10 @@ clean browser pays `pow.base` (`maxnumber`, 50 000 hashes on average / 2), a req
 or close to its rate up to ten times more, and with `pow.algorithm: "auto"` in PBKDF2 (ALTCHA
 v2's costly hash, `pow.cost` rounds a try) rather than SHA-256. `pow.busyPerMinute` doubles
 every price past that many puzzles a minute. Each puzzle is bound to a keyed hash of the
-client's IP and User-Agent (`pow.bind: false` lifts it), so solved puzzles cannot be farmed out.
+client's IP and User-Agent (`pow.bind: false` lifts it), so solved puzzles cannot be farmed out,
+and accepted once: the middleware claims it in its `store`. With `notabot/server` alone nothing
+remembers a solved puzzle: `verifySolution()` accepts it again until it expires (from anyone,
+without `bind`), so store its `challenge` until then and refuse it the second time.
 A bot with time pays and gets through to the rules: it slows abuse, it proves nothing.
 
 **Probes.** Each puzzle carries three questions drawn from its salt (`DOMMatrix` products,

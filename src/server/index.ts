@@ -25,7 +25,8 @@ export interface CreateChallengeOptions {
   cost?: number;
   /**
    * Ties the puzzle to a client (a keyed hash of its IP and User-Agent): a solution is refused
-   * from anyone else, so solved puzzles cannot be farmed out and replayed.
+   * from anyone else, so solved puzzles cannot be farmed out. It does not stop the same client
+   * from sending one twice, see `verifySolution`.
    */
   bind?: string;
 }
