@@ -70,12 +70,17 @@ export function guardForm(form: HTMLFormElement, widget: NotabotCheck): () => vo
   const onState = () => {
     if (widget.state === "idle") held = null;
   };
+  const onReset = () => {
+    held = null;
+  };
   form.addEventListener("submit", onSubmit);
+  form.addEventListener("reset", onReset);
   widget.addEventListener("notabot:verdict", onVerdict);
   widget.addEventListener("notabot:error", onError);
   widget.addEventListener("notabot:state", onState);
   return () => {
     form.removeEventListener("submit", onSubmit);
+    form.removeEventListener("reset", onReset);
     widget.removeEventListener("notabot:verdict", onVerdict);
     widget.removeEventListener("notabot:error", onError);
     widget.removeEventListener("notabot:state", onState);

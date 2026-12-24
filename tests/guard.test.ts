@@ -28,7 +28,7 @@ function setup() {
     widget.dispatchEvent(new Event(event));
   };
   const release = guardForm(form as unknown as HTMLFormElement, widget as unknown as NotabotCheck);
-  return { sent, button, submit, widget, settle, release };
+  return { sent, form, button, submit, widget, settle, release };
 }
 
 describe("guardForm", () => {
@@ -65,6 +65,14 @@ describe("guardForm", () => {
     submit(button);
     // The page called `widget.reset()`: a dialog closed, a form abandoned.
     settle("idle", "notabot:state");
+    settle("human");
+    expect(sent).toEqual([]);
+  });
+
+  test("a form reset while the check ran is not sent", () => {
+    const { sent, form, button, submit, settle } = setup();
+    submit(button);
+    form.dispatchEvent(new Event("reset"));
     settle("human");
     expect(sent).toEqual([]);
   });
