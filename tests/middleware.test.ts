@@ -316,6 +316,21 @@ describe("adapters", () => {
     expect(infoFromNode(request).url).toBe("https://site.dev/signup");
   });
 
+  test("Express: a token header named with capitals is read, as Node lowercases them", async () => {
+    const nb = createNotabot({ hmacKey: "k", maxnumber: 1500, tokenHeader: "X-Site-Token" });
+    const { token } = await obtainToken(nb, chromeHeaders(UA), "203.0.113.7");
+    const request: NodeRequestLike = {
+      method: "POST",
+      url: "/signup",
+      headers: { ...chromeHeaders(UA), host: "site.dev", "x-site-token": token },
+      protocol: "https",
+      ip: "203.0.113.7",
+    };
+    const res = { statusCode: 200, setHeader() {}, end() {} };
+    await notabotExpress(nb)(request, res, () => {});
+    expect(request.notabot).toMatchObject({ ok: true, reason: "accepted" });
+  });
+
   test("Express 4: the empty body of a parser that skipped the request is not the body", async () => {
     // Express 4's parsers write `req.body = {}` even for a content type they leave alone.
     const sent = JSON.stringify({ secret: "s", response: "not a token" });

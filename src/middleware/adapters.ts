@@ -175,7 +175,7 @@ async function send(res: NodeResponseLike, response: Response): Promise<void> {
 }
 
 function tokenFromNode(req: NodeRequestLike, header: string, field: string): string | null {
-  const h = req.headers[header];
+  const h = req.headers[header.toLowerCase()];
   if (typeof h === "string" && h) return h;
   return fieldFromNode(req, field);
 }
