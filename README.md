@@ -345,7 +345,9 @@ const notabot = createNotabot({
 
 const app = express();
 app.use(express.urlencoded({ extended: false }), express.json());
-// Serves /notabot/challenge, /verify, /slide and /siteverify, then gates what follows.
+// Serves /notabot/challenge, /verify, /slide and /siteverify to the widget.
+app.use(notabotExpress(notabot, { routesOnly: true }));
+// Gates the route: a request without a good token does not reach its handler.
 app.post("/signup", notabotExpress(notabot), (req, res) =>
   res.send(`welcome (${req.notabot.verdict})`),
 );
