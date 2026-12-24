@@ -210,3 +210,22 @@ test("a connection test without an answer is explained in the page's language", 
   await page.locator("#test-model").click();
   await expect(status).toHaveText(/^Aucune réponse lisible/);
 });
+
+test("a clock ahead of the server's does not make the widget check again every second", async ({
+  page,
+}) => {
+  // Ten minutes ahead: every token looks expired as soon as it is received.
+  const now = Math.floor(Date.now() / 1000) - 600;
+  const claims = { v: 1, verdict: "human", bot: 0, iat: now, exp: now + 300, jti: "1" };
+  const token = `${Buffer.from(JSON.stringify(claims)).toString("base64url")}.00`;
+  let checks = 0;
+  await page.route("**/worker/verify", (route) => {
+    checks++;
+    return route.fulfill({ json: { token, verdict: "human", bot: 0, exp: claims.exp } });
+  });
+  await page.goto("/worker.html");
+  await check(page).locator("button.seal").click();
+  await expect.poll(() => state(page), { timeout: 20_000 }).toBe("human");
+  await page.waitForTimeout(3000);
+  expect(checks).toBe(1);
+});

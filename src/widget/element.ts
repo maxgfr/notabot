@@ -20,6 +20,7 @@ import {
   type VisibleChallenge,
 } from "../index";
 import type { LlmSettings } from "../llm/index";
+import { base64urlDecode } from "../pow/crypto";
 import { THRESHOLDS, verdictOf } from "../score/index";
 import type { NotabotSignals } from "../signals/types";
 import { type Lang, langOf, MESSAGES, type MessageKey, type Messages } from "./i18n";
@@ -81,6 +82,8 @@ export class NotabotCheck extends Base {
   /** Whether the visible challenge was shown in this check. */
   #challenged = false;
   #refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  /** When the token arrived, by this device's clock. */
+  #tokenAt = 0;
   /** A model to ask, set from script (a proxy's settings, or a visitor's saved ones). */
   llm: LlmSettings | null = null;
   /** Signals the page already collected, so the check does not read them again. */
@@ -216,7 +219,9 @@ export class NotabotCheck extends Base {
     clearTimeout(this.#refreshTimer);
     const exp = this.#result?.expiresAt;
     if (!exp || this.#state !== "human") return;
-    const wait = exp * 1000 - 30_000 - Date.now();
+    const life = lifetimeOf(this.#token);
+    const end = life === null ? exp * 1000 : this.#tokenAt + life * 1000;
+    const wait = end - 30_000 - Date.now();
     this.#refreshTimer = setTimeout(() => this.refresh(), Math.max(1000, wait));
   }
 
@@ -257,6 +262,7 @@ export class NotabotCheck extends Base {
     // Failed for good: the score, the unsigned token and the verdict say the same thing.
     else if (challenged) bot = Math.max(bot, THRESHOLDS.bot);
     this.#bot = bot;
+    this.#tokenAt = Date.now();
     if (server) {
       this.#token = server.token;
       if (server.exp) result.expiresAt = server.exp;
@@ -693,6 +699,19 @@ export class NotabotCheck extends Base {
       }
     });
     return wrap;
+  }
+}
+
+/**
+ * Seconds a signed token lives, by its own claims: this device's clock may be minutes away from
+ * the server's, and `exp` alone would then look past, or far. Null when it cannot be read.
+ */
+function lifetimeOf(token: string): number | null {
+  try {
+    const { iat, exp } = JSON.parse(base64urlDecode(token.split(".")[0] ?? ""));
+    return Number.isFinite(exp - iat) ? exp - iat : null;
+  } catch {
+    return null;
   }
 }
 
