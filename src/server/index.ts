@@ -49,11 +49,7 @@ export async function createChallenge(options: CreateChallengeOptions): Promise<
 }
 
 export type VerifyFailure =
-  | "malformed"
-  | "expired"
-  | "bad-signature"
-  | "wrong-number"
-  | "wrong-client";
+  "malformed" | "expired" | "bad-signature" | "wrong-number" | "wrong-client";
 
 /** The client a salt was bound to (`&bind=`), or null. */
 export function bindOf(salt: string): string | null {

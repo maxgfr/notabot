@@ -87,17 +87,11 @@ export interface CheckResult {
 
 /** A slider and its zone, or targets to activate in order ([x, y] percents of their box). */
 export type VisibleChallenge =
-  | { kind: "slide"; zone: number }
-  | { kind: "targets"; targets: [number, number][] };
+  { kind: "slide"; zone: number } | { kind: "targets"; targets: [number, number][] };
 
 /** Why a server refused: what the widget tells the visitor, and whether a retry can help. */
 export type NotabotErrorCode =
-  | "expired"
-  | "replayed"
-  | "refused"
-  | "rate-limited"
-  | "malformed"
-  | "network";
+  "expired" | "replayed" | "refused" | "rate-limited" | "malformed" | "network";
 
 export class NotabotError extends Error {
   readonly code: NotabotErrorCode;

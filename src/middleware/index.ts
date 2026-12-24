@@ -235,8 +235,7 @@ export type EndpointReason = "malformed" | "expired" | "replayed" | "refused" | 
 
 /** The challenge a visitor in doubt is shown: a slider and its zone, or targets in order. */
 export type VisibleChallenge =
-  | { kind: "slide"; zone: number }
-  | { kind: "targets"; targets: [number, number][] };
+  { kind: "slide"; zone: number } | { kind: "targets"; targets: [number, number][] };
 
 /** A slider or targets, in turn: a fixed challenge gets scripted, two cost twice. */
 export function visibleChallenge(
