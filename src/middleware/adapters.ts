@@ -15,6 +15,8 @@ export interface NodeRequestLike {
   ip?: string;
   protocol?: string;
   body?: unknown;
+  /** Whether anything read the request's stream (node:stream): false when a parser skipped it. */
+  readableDidRead?: boolean;
   socket?: { remoteAddress?: string; encrypted?: boolean };
   /** Header names and values in the order received (node:http, node:http2). */
   rawHeaders?: string[];
@@ -111,7 +113,13 @@ async function readBody(req: NodeRequestLike, max: number): Promise<NodeBody> {
   const declared = typeof raw === "string" ? raw : null;
   const fits = (text: string, type = declared): NodeBody =>
     new TextEncoder().encode(text).byteLength > max ? "too-large" : { text, type };
-  if (req.body !== undefined) {
+  // Express 4's parsers leave `{}` on a request whose content type they do not read.
+  const skipped =
+    req.readableDidRead === false &&
+    typeof req.body === "object" &&
+    req.body !== null &&
+    !Object.keys(req.body).length;
+  if (req.body !== undefined && !skipped) {
     if (typeof req.body === "string") return fits(req.body);
     if (req.body instanceof Uint8Array)
       return req.body.byteLength > max

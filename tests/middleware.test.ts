@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { Readable } from "node:stream";
 import {
   createNotabot,
   type Decision,
@@ -313,6 +314,37 @@ describe("adapters", () => {
     expect((await run(request)).next).toBe(true);
     expect((request.notabot as Decision).verdict).toBe("human");
     expect(infoFromNode(request).url).toBe("https://site.dev/signup");
+  });
+
+  test("Express 4: the empty body of a parser that skipped the request is not the body", async () => {
+    // Express 4's parsers write `req.body = {}` even for a content type they leave alone.
+    const sent = JSON.stringify({ secret: "s", response: "not a token" });
+    const answer = async (request: object) => {
+      const out = Promise.withResolvers<string>();
+      const res = {
+        statusCode: 200,
+        setHeader() {},
+        end: (body?: string | Uint8Array) =>
+          out.resolve(typeof body === "string" ? body : new TextDecoder().decode(body)),
+      };
+      const nb = createNotabot({ hmacKey: "k", siteSecret: "s" });
+      void notabotExpress(nb, { routesOnly: true })(request as NodeRequestLike, res, () =>
+        out.resolve("next"),
+      );
+      return JSON.parse(await out.promise);
+    };
+    const request = (chunks: string[]) =>
+      Object.assign(Readable.from(chunks), {
+        method: "POST",
+        url: "/notabot/siteverify",
+        headers: { host: "site.dev", "content-type": "application/json" },
+        body: {},
+      });
+    expect(await answer(request([sent]))).toMatchObject({ "error-codes": ["malformed"] });
+    // A stream a parser did read has nothing left: its body, empty or not, is what was sent.
+    const read = request([sent]);
+    for await (const _ of read);
+    expect(await answer(read)).toMatchObject({ "error-codes": ["invalid-input-secret"] });
   });
 
   test("Hono: the decision lands in the context", async () => {
