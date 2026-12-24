@@ -151,6 +151,13 @@ export function mountOfficer(ctx: OfficerContext): void {
   cancel.addEventListener("click", () =>
     running?.abort(new DOMException("cancelled", "AbortError")),
   );
+  // A new check, or an extra step, changes the papers: an answer about the earlier ones would
+  // stamp a verdict nobody reached.
+  $("check").addEventListener("notabot:state", (e) => {
+    const { state } = (e as CustomEvent<{ state: string }>).detail;
+    if (state === "checking" || state === "challenge")
+      running?.abort(new DOMException("cancelled", "AbortError"));
+  });
   let recommended: Recommended[] = [];
   let mode: Mode = "key";
   let providersShown = -1;

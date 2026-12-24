@@ -40,6 +40,8 @@ function freeze(): void {
   behavior = result?.behavior ?? tracker.features();
   features = toFeatures(signals, rules, behavior);
   showPrompt(features);
+  // What a model answered was about the prompt just replaced.
+  $("answer").textContent = "—";
 }
 
 function renderLedger(s: NotabotSignals, r: ScoreResult | null): void {

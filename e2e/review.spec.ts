@@ -260,3 +260,29 @@ for (const [name, answer, code] of [
     await check(page).locator("button.seal").click();
     expect(await failed).toBe(code);
   });
+
+test("an officer's answer about an earlier check does not stamp the one under way", async ({
+  page,
+}) => {
+  const slow = realChrome();
+  if (slow.hardware.webgl) slow.hardware.webgl.renderMs = 70;
+  await checkWith(page, slow);
+  await expect.poll(() => state(page), { timeout: 20_000 }).toBe("human");
+  await officerSays(page, "human", 0.5);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/mock/v1/chat/completions", async (route) => {
+    await held;
+    await route.fallback().catch(() => {});
+  });
+  await page.locator("#ask-model").click();
+  await expect(page.locator("#officer-status")).toContainText("Asking");
+  await page.locator("#force-slider").click();
+  await expect(page.locator(".stamp-unsure")).toBeVisible();
+  release();
+  await expect(page.locator("#ask-model")).toBeEnabled();
+  await expect(page.locator(".stamp-unsure")).toBeVisible();
+  expect(await report(page)).toMatchObject({ verdict: "unsure", answer: null });
+});
