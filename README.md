@@ -7,6 +7,8 @@ page, cross-checks it for lies, runs an invisible proof-of-work, and can ask a s
 choice (through [llm-connect](https://www.npmjs.com/package/llm-connect)) for a second opinion.
 No puzzle unless it has doubts, no vendor in the middle, MIT.
 
+[![Demo: a scripted browser ticks "I'm not a bot" and is refused, the page shows which clues gave it away, simulated disguises are caught too, and one script tag adds the check to a form](doc/demo.webp)](https://notabot.maxgfr.fr/)
+
 ```html
 <form id="signup">…</form>
 <script type="module" src="https://notabot.maxgfr.fr/cdn/notabot.js" data-form="#signup"></script>
