@@ -76,4 +76,22 @@ describe("guardForm", () => {
     settle("human");
     expect(sent).toEqual([]);
   });
+
+  test("a button that left takes its own destination with it: the form does not go elsewhere", () => {
+    const gone = (attributes: Record<string, string>) => ({
+      form: null,
+      hasAttribute: (name: string) => name in attributes,
+    });
+    for (const attributes of [{ formaction: "/draft" }, { name: "action", value: "draft" }]) {
+      const { sent, submit, settle } = setup();
+      submit(gone(attributes));
+      settle("human");
+      expect(sent).toEqual([]);
+    }
+    // A plain one replaced by a spinner said nothing of its own.
+    const { sent, submit, settle } = setup();
+    submit(gone({ class: "send" }));
+    settle("human");
+    expect(sent).toEqual([null]);
+  });
 });

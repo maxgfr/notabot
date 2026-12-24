@@ -59,8 +59,11 @@ export function guardForm(form: HTMLFormElement, widget: NotabotCheck): () => vo
     const go = held !== null && widget.state === "human";
     held = null;
     if (!go) return;
-    // The button may have left the form while the check ran.
+    // The button may have left the form while the check ran. Without it the form would lose what
+    // the button said, its own address or value ("save", "publish"): that one is asked again.
     const inForm = submitter && (submitter as HTMLButtonElement).form === form;
+    if (submitter && !inForm && ["formaction", "name"].some((a) => submitter.hasAttribute(a)))
+      return;
     form.requestSubmit(inForm ? submitter : null);
   };
   const onError = () => {
