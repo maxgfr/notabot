@@ -140,6 +140,19 @@ async function postJson(
   return out;
 }
 
+/** {@link fetchChallenge}, its failures told apart as {@link postJson} does. */
+async function serverChallenge(url: string): Promise<Challenge> {
+  try {
+    return await fetchChallenge(url);
+  } catch (e) {
+    const status = e instanceof Error && typeof e.cause === "number" ? e.cause : null;
+    // fetch() itself fails with a TypeError; the rest is an answer that is no puzzle.
+    const unread = e instanceof TypeError ? "network" : "malformed";
+    const code = status === null ? unread : status === 429 ? "rate-limited" : "refused";
+    throw new NotabotError(code, e instanceof Error ? e.message : String(e), status);
+  }
+}
+
 /** The slide endpoint next to a verify URL: `…/notabot/verify` → `…/notabot/slide`. */
 export function slideUrlOf(verifyUrl: string): string {
   return new URL(
@@ -233,7 +246,7 @@ export async function check(options: CheckOptions = {}): Promise<CheckResult> {
       source === "local"
         ? await localChallenge()
         : typeof source === "string"
-          ? await fetchChallenge(source)
+          ? await serverChallenge(source)
           : source;
     // The puzzle's probes are answered with the page's own APIs, posted with the solution.
     probeAnswers = challenge.probes?.map(answerProbe) ?? null;

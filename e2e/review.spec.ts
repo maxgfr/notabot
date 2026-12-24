@@ -241,3 +241,22 @@ test("a widget moved in the page while it checks ends its check", async ({ page 
   });
   await expect.poll(() => state(page), { timeout: 10_000 }).toBe("human");
 });
+
+for (const [name, answer, code] of [
+  ["that asks to slow down", { status: 429, json: { reason: "rate-limited" } }, "rate-limited"],
+  ["that cannot be reached", null, "network"],
+] as const)
+  test(`a puzzle server ${name} is told apart in notabot:error`, async ({ page }) => {
+    await page.route("**/worker/challenge", (route) =>
+      answer ? route.fulfill(answer) : route.abort(),
+    );
+    await page.goto("/worker.html");
+    const failed = check(page).evaluate(
+      (el) =>
+        new Promise((resolve) => {
+          el.addEventListener("notabot:error", (e) => resolve((e as CustomEvent).detail.code));
+        }),
+    );
+    await check(page).locator("button.seal").click();
+    expect(await failed).toBe(code);
+  });

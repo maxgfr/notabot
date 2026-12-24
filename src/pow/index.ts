@@ -202,7 +202,7 @@ export function encodeSolution(solution: Solution): string {
 /** Fetches a signed challenge from a server (`GET url` answering a {@link Challenge}). */
 export async function fetchChallenge(url: string, init?: RequestInit): Promise<Challenge> {
   const res = await fetch(url, { credentials: "omit", ...init });
-  if (!res.ok) throw new Error(`notabot: challenge ${res.status}`);
+  if (!res.ok) throw new Error(`notabot: challenge ${res.status}`, { cause: res.status });
   const body = (await res.json()) as Partial<Challenge>;
   if (
     (body.algorithm !== "SHA-256" && body.algorithm !== "PBKDF2") ||
