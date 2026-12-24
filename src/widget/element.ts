@@ -123,6 +123,7 @@ export class NotabotCheck extends Base {
       this.#render();
     }
     this.#hiddenInput();
+    if (this.#running?.signal.aborted) this.#resume();
     if ((this.getAttribute("mode") ?? "click") === "auto" && this.#state === "idle") {
       const start = () => void this.run();
       if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 1500 });
@@ -133,6 +134,20 @@ export class NotabotCheck extends Base {
   disconnectedCallback(): void {
     this.#running?.abort();
     clearTimeout(this.#refreshTimer);
+  }
+
+  /** Moved in the page: leaving it, even for an instant, stopped what was under way. */
+  #resume(): void {
+    this.#running = new AbortController();
+    if (this.#state === "checking") {
+      // Without a word to the page: what waits for this check still does.
+      this.#state = "idle";
+      void this.run();
+    } else if (this.#root?.querySelector('[aria-busy="true"]')) {
+      // The gesture that was being judged: a fresh step to make it again.
+      this.#challengeShown = null;
+      this.#render();
+    } else this.#scheduleRefresh();
   }
 
   attributeChangedCallback(): void {

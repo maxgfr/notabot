@@ -229,3 +229,15 @@ test("a clock ahead of the server's does not make the widget check again every s
   await page.waitForTimeout(3000);
   expect(checks).toBe(1);
 });
+
+test("a widget moved in the page while it checks ends its check", async ({ page }) => {
+  await checkWith(page, realChrome());
+  expect(await state(page)).toBe("checking");
+  // What a dialog, a portal or a sortable list does with an element.
+  await check(page).evaluate((el) => {
+    const parent = el.parentElement as HTMLElement;
+    el.remove();
+    parent.append(el);
+  });
+  await expect.poll(() => state(page), { timeout: 10_000 }).toBe("human");
+});
