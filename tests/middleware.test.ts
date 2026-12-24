@@ -101,6 +101,28 @@ describe("request analysis", () => {
     );
   });
 
+  test("an Android tablet says it is not a phone, and is believed", () => {
+    // Chrome leaves "Mobile" out of a tablet's User-Agent and answers ?0.
+    const android = (mobile: string, hint: string) =>
+      ids(
+        requestFlags(
+          infoFromRequest(
+            req(
+              "/",
+              chromeHeaders(
+                `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 ${mobile}Safari/537.36`,
+                { "sec-ch-ua-platform": '"Android"', "sec-ch-ua-mobile": hint },
+              ),
+            ),
+          ),
+        ),
+      );
+    expect(android("", "?0")).toEqual([]);
+    expect(android("Mobile ", "?1")).toEqual([]);
+    expect(android("Mobile ", "?0")).toEqual(["client-hints-mobile-mismatch"]);
+    expect(android("", "?1")).toEqual(["client-hints-mobile-mismatch"]);
+  });
+
   test("a User-Agent overridden without its sec-ch-ua", () => {
     const flagsOf = (secChUa: string) =>
       ids(requestFlags(infoFromRequest(req("/", chromeHeaders(UA, { "sec-ch-ua": secChUa })))));

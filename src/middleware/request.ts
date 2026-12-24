@@ -236,7 +236,8 @@ export const REQUEST_RULES: RequestRule[] = [
     test: (i) => {
       const hint = header(i, "sec-ch-ua-mobile");
       if (!hint) return null;
-      const uaMobile = /Mobile|Android|iPhone/.test(header(i, "user-agent"));
+      // "Mobile", not "Android": a tablet's User-Agent has the second only, and its hint is ?0.
+      const uaMobile = /Mobile|iPhone/.test(header(i, "user-agent"));
       return (hint === "?1") !== uaMobile ? `sec-ch-ua-mobile ${hint}` : null;
     },
   },
