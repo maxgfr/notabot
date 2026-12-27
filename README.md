@@ -576,7 +576,20 @@ describing the gesture. The signed token carries the smart signals and, when in 
 the behaviour: it is signed, not encrypted.
 
 Together these readings can single out a browser, and many laws count them as personal data: a site
-that sets `verify-url` should say so in its own privacy notice.
+that sets `verify-url` should say so in its own privacy notice, before the check runs. A starting
+point, to complete and to adapt to your law and to what your server really does:
+
+> **Protection against bots.** To tell people from automated programs on [the sign-up form], this
+> page reads technical details of your browser (user agent, languages, time zone, screen, fonts,
+> graphics card, canvas, WebGL and audio results, permissions and similar) and how the page is used
+> (number and pace of moves, clicks and keys, never which keys nor what you type). They are sent to
+> our server, [operated by …, hosted in …], with your IP address and your browser's headers, only to
+> decide whether to accept the request. Together they can recognise your browser. We rely on [our
+> legitimate interest in preventing abuse] and keep them [for …]. To object, or to have a request
+> looked at by a person, write to [contact].
+
+Add the model's provider if your server asks one, and the slider or other gesture if you turn the
+extra step on. `notabot` itself stores nothing: what is kept, and for how long, is your server's choice.
 
 ## The demo
 
